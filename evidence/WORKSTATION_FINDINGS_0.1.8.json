@@ -1,0 +1,268 @@
+{
+  "report_date": "2026-07-25",
+  "tested_release": "DI-RUNTIME 0.1.8",
+  "next_release": "DI-RUNTIME 0.1.9 — Windows Named-Pipe & Independent Operator Control Closure",
+  "v0_2_gate": "BLOCKED",
+  "findings": [
+    {
+      "id": "W018-00",
+      "severity": "INFO",
+      "class": "Environment",
+      "status": "UNDERSTOOD",
+      "finding": "Windows py launcher selected Python 3.14, whose installation had no pip.",
+      "evidence": "`py -0p` showed 3.14 as launcher default; `python` resolved to Miniforge Python 3.13.13 with pip 26.1.2.",
+      "impact": "Initial install command failed, but this is not a DI-RUNTIME defect.",
+      "closure": "Use the interpreter that actually owns pip (`python -m pip ...`) or make the setup instructions interpreter-neutral."
+    },
+    {
+      "id": "W018-01",
+      "severity": "P0",
+      "class": "Windows setup blocker",
+      "status": "REPRODUCED_LOCALLY_FIXED",
+      "finding": "`Setup-DiHabitat.ps1` passes a 78-character Description to `New-LocalUser`; the workstation accepts at most 48 characters.",
+      "evidence": "First real setup aborted before DI_Runtime creation with ParameterBindingValidationException. Replacing the text with `DI-RUNTIME unprivileged runtime account` allowed setup to complete.",
+      "impact": "Fresh Windows habitat cannot be created from the shipped package.",
+      "closure": "Permanently shorten the description; add a Windows test that creates/removes a disposable local user or at minimum validates all parameter length constraints before invoking New-LocalUser."
+    },
+    {
+      "id": "W018-02",
+      "severity": "P2",
+      "class": "Packaging/docs",
+      "status": "OPEN",
+      "finding": "`Setup-DiHabitat.ps1` still identifies itself as DI-RUNTIME 0.1.7.",
+      "evidence": "Real workstation banner printed `DI-RUNTIME 0.1.7 - Windows enforced habitat setup`; source also contains 0.1.7 in synopsis/profile metadata.",
+      "impact": "Confuses evidence provenance and release identification.",
+      "closure": "Update all shipped script/version strings to 0.1.9 and add a release-string sweep."
+    },
+    {
+      "id": "W018-03",
+      "severity": "P2",
+      "class": "Packaging/docs",
+      "status": "OPEN",
+      "finding": "Windows setup instructions prescribe `py -3.11` although the package supports Python >=3.10 and the workstation had 3.10/3.13/3.14, not 3.11.",
+      "evidence": "Setup script printed `py -3.11 -m pip install -e .`; actual successful install used Miniforge Python 3.13.13.",
+      "impact": "Valid supported workstations can be sent down a failing install path.",
+      "closure": "Use `python -m pip` after an explicit interpreter check, or detect a supported interpreter and print its exact path."
+    },
+    {
+      "id": "W018-04",
+      "severity": "P2",
+      "class": "Documentation consistency",
+      "status": "OPEN",
+      "finding": "README still states 274 tests while the 0.1.8 build report states 291.",
+      "evidence": "README line contains 274; BUILD_REPORT reports 52+82+40+112+5 = 291.",
+      "impact": "Evidence package has two conflicting release truths.",
+      "closure": "Single-source test counts/version metadata from VERSION/evidence data and generate docs from it or validate them in CI."
+    },
+    {
+      "id": "W018-05",
+      "severity": "PASS",
+      "class": "Installation",
+      "status": "PROVEN_ON_WORKSTATION",
+      "finding": "DI-RUNTIME 0.1.8 installs and both CLI entry paths report the expected version.",
+      "evidence": "`python -m pip install -e .` succeeded; `python -m di_runtime.cli version` and `di-runtime version` both reported package/runtime 0.1.8.",
+      "impact": "Positive gate.",
+      "closure": "Preserve as regression evidence."
+    },
+    {
+      "id": "W018-06",
+      "severity": "PASS",
+      "class": "Windows habitat ACLs",
+      "status": "PROVEN_CONFIGURATION",
+      "finding": "After W018-01 local repair, the habitat setup created DI_Runtime and configured state/workspace/scratch boundaries.",
+      "evidence": "DI_Runtime SID ended in -1005; state denied, workspace read-only with write/delete/ownership denied, scratch full; habitat profile written.",
+      "impact": "Positive configuration gate. Actual negative access attempts still require the corrected evidence collector.",
+      "closure": "Retest from a clean root with unmodified v0.1.9 package."
+    },
+    {
+      "id": "W018-07",
+      "severity": "PASS",
+      "class": "Identity/genesis",
+      "status": "PROVEN_ON_WORKSTATION",
+      "finding": "Genesis created IdentityRoot/Continuation/Lineage and a second init was refused.",
+      "evidence": "Initial snapshot reported DI-RUNTIME 0.1.8, schema 8 and an active continuation; second init returned AlreadyInitializedError.",
+      "impact": "Positive identity-continuity gate.",
+      "closure": "Preserve."
+    },
+    {
+      "id": "W018-08",
+      "severity": "INFO",
+      "class": "Expected routing behavior",
+      "status": "EXPECTED",
+      "finding": "`verify` and `status` before supervisor start returned SupervisorUnavailableError error 2.",
+      "evidence": "No runtime named pipe existed yet.",
+      "impact": "Expected supervised-mode behavior, not a defect.",
+      "closure": "None."
+    },
+    {
+      "id": "W018-09",
+      "severity": "PASS",
+      "class": "Supervisor startup policy",
+      "status": "PROVEN_CONFIGURATION",
+      "finding": "Production supervisor starts with separate runtime/operator SDDLs and `require_enforced_habitat=true`.",
+      "evidence": "Runtime SDDL included DI_Runtime SID with GR/GW; operator SDDL omitted DI_Runtime; production gate was true.",
+      "impact": "Positive configuration gate.",
+      "closure": "Retest after transport rewrite."
+    },
+    {
+      "id": "W018-10",
+      "severity": "PASS",
+      "class": "Principal separation",
+      "status": "PROVEN_ON_WORKSTATION",
+      "finding": "The runtime process actually executes as the separate DI_Runtime Windows account.",
+      "evidence": "CIM process owner: runtime di-runtime.exe/python.exe = DESKTOP-47H4ENV\\DI_Runtime; supervisor processes = DESKTOP-47H4ENV\\HP.",
+      "impact": "Confirms the principal split is real, not simulated in-process.",
+      "closure": "Preserve and automate in Windows evidence."
+    },
+    {
+      "id": "W018-11",
+      "severity": "P0",
+      "class": "Runtime/operator availability",
+      "status": "OPEN_REPRODUCED",
+      "finding": "Real supervised BOOT remained blank/hung and the operator lane became unreachable.",
+      "evidence": "Runtime process remained alive under DI_Runtime; `operator status` failed with SupervisorUnavailableError and Win32 error 231 (pipe busy).",
+      "impact": "Violates the release claim that operator control remains reachable while the runtime lane is in use; blocks v0.2.",
+      "closure": "Repair transport and make operator liveness/control independent from a running runtime job."
+    },
+    {
+      "id": "W018-12",
+      "severity": "P0",
+      "class": "Named-pipe availability",
+      "status": "OPEN_REPRODUCED",
+      "finding": "Both actual hashed runtime and operator pipe names had no available instance for at least 2 seconds.",
+      "evidence": "`WaitNamedPipe` returned False with Win32 error 121 for both lanes.",
+      "impact": "Not merely an impatient client: during the observation window neither lane exposed an available listener instance.",
+      "closure": "Fix server instance lifecycle; add real Windows concurrent-connection tests and health telemetry."
+    },
+    {
+      "id": "W018-13",
+      "severity": "P0",
+      "class": "Win32 ABI correctness",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "Named-pipe transport bypasses the typed `security/winapi.py` layer and calls `ctypes.windll.kernel32` directly for HANDLE-based APIs.",
+      "evidence": "transport.py directly calls CreateNamedPipeW/CreateFileW/ConnectNamedPipe/ReadFile/WriteFile/CloseHandle/FlushFileBuffers/DisconnectNamedPipe. winapi.py explicitly exists to declare pointer-sized HANDLE prototypes safely.",
+      "impact": "On 64-bit Windows, default ctypes signatures can truncate/marshal HANDLE values incorrectly. This is a strong root-cause candidate for the real pipe failure.",
+      "closure": "Move every named-pipe Win32 call into winapi.py with explicit argtypes/restype and use_last_error=True; transport.py must not call kernel32 directly."
+    },
+    {
+      "id": "W018-14",
+      "severity": "P0",
+      "class": "Operator control architecture",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "Runtime and operator jobs share one non-preemptive executor thread.",
+      "evidence": "server.py documents and implements one PriorityQueue plus one `_execute_loop`; operator priority only affects queued work, not a runtime job already executing.",
+      "impact": "A blocked/long runtime job can prevent store-dependent operator actions from executing. The current architecture overstates 'operator is never locked out'.",
+      "closure": "Introduce an independent operator fast/control path with an immediate supervisor barrier/cancellation mechanism; keep protected-store mutation serial but do not make liveness and emergency control wait behind runtime work."
+    },
+    {
+      "id": "W018-15",
+      "severity": "P1",
+      "class": "Regression-test gap",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "A8 does not test the failure that occurred on the workstation.",
+      "evidence": "`test_the_operator_lane_answers_while_the_runtime_lane_is_held_open` first completes `client.boot()` and only then pings the operator while the connection remains open.",
+      "impact": "291 green tests can pass while a BOOT that is still executing makes operator control unavailable.",
+      "closure": "Add a test that deliberately blocks a runtime job before completion and proves operator ping/status/emergency barrier remain responsive."
+    },
+    {
+      "id": "W018-16",
+      "severity": "P1",
+      "class": "Accept-loop resilience",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "A `DIRuntimeError` in an accept loop terminates that lane silently.",
+      "evidence": "`_accept_loop`: `except DIRuntimeError: return` with no durable diagnostic and no recovery.",
+      "impact": "A transient or marshalling error can permanently remove a lane while the supervisor process stays alive.",
+      "closure": "Classify errors; retry recoverable errors with bounded backoff; fail supervisor startup on unrecoverable listener creation failures; emit lane health events/diagnostics."
+    },
+    {
+      "id": "W018-17",
+      "severity": "P1",
+      "class": "Client transport semantics",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "NamedPipeTransport.connect accepts a timeout argument but ignores it and makes one CreateFileW attempt; ERROR_PIPE_BUSY is not followed by WaitNamedPipe/retry.",
+      "evidence": "transport.py connect() directly calls CreateFileW then raises on INVALID_HANDLE_VALUE.",
+      "impact": "Legitimate transient pipe contention is surfaced as supervisor unavailability.",
+      "closure": "Implement deadline-based CreateFile -> ERROR_PIPE_BUSY -> WaitNamedPipe -> retry behavior, preserving actual error codes."
+    },
+    {
+      "id": "W018-18",
+      "severity": "P1",
+      "class": "Server accept semantics",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "NamedPipeTransport.accept ignores its timeout and blocks synchronously in ConnectNamedPipe.",
+      "evidence": "accept(timeout) never uses `timeout`; no OVERLAPPED event/cancellation is used.",
+      "impact": "Accept threads cannot reliably observe shutdown deadlines; health/timeout semantics differ from POSIX transport.",
+      "closure": "Use overlapped ConnectNamedPipe with a bounded wait and CancelIoEx/handle closure, or an equivalent cancellable instance-pool design."
+    },
+    {
+      "id": "W018-19",
+      "severity": "P1",
+      "class": "Pipe shutdown/handler resilience",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "Server-side connection close unconditionally calls FlushFileBuffers before DisconnectNamedPipe.",
+      "evidence": "`_PipeConnection.close()` flushes server-end buffers before disconnect.",
+      "impact": "On a named-pipe server, FlushFileBuffers may wait until the client has read buffered data, so a non-cooperating client can retain a handler/pipe instance.",
+      "closure": "Bound or redesign close semantics; never allow shutdown/lane replenishment to depend indefinitely on a client reading."
+    },
+    {
+      "id": "W018-20",
+      "severity": "P0",
+      "class": "Evidence collector correctness",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "Collect-DiEvidence probes the wrong named-pipe names.",
+      "evidence": "It uses `di-supervisor-operator` and `di-supervisor-runtime`; the runtime actually uses state-dir-hashed names such as `di-supervisor-b9fca7826689c182-operator`.",
+      "impact": "Operator denial can falsely look successful because a nonexistent pipe fails; runtime reachability can falsely fail. The current JSON cannot be treated as release evidence.",
+      "closure": "Derive exact endpoints from the same pipe-name function or supervisor description and verify they match the live server."
+    },
+    {
+      "id": "W018-21",
+      "severity": "P0",
+      "class": "Evidence collector correctness",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "Negative evidence treats any failure as proof of access denial.",
+      "evidence": "Checks use `ok = -not succeeded`; they do not distinguish ACCESS_DENIED from FILE_NOT_FOUND, PIPE_BUSY, TIMEOUT, malformed path, etc.",
+      "impact": "A broken test can be reported as a successful security boundary.",
+      "closure": "Use PASS/FAIL/INCONCLUSIVE and require the expected denial class/error code for every negative check."
+    },
+    {
+      "id": "W018-22",
+      "severity": "P1",
+      "class": "Evidence collector delete probe",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "Workspace deletion probe uses `Remove-Item -LiteralPath (Join-Path $WorkspaceDir '*')`.",
+      "evidence": "With -LiteralPath the wildcard is not expanded.",
+      "impact": "The probe can fail because a literal `*` path does not exist, and that failure is currently counted as security success.",
+      "closure": "Create a known probe file as supervisor/admin and attempt deletion of that exact file as DI_Runtime; require AccessDenied."
+    },
+    {
+      "id": "W018-23",
+      "severity": "P1",
+      "class": "Job-object evidence",
+      "status": "OPEN_EVIDENCE_GAP",
+      "finding": "The external workstation `IsProcessInJob(process, NULL)` test returned True for both runtime and supervisor, but that only means each is in some job.",
+      "evidence": "Runtime PID 19884 InJob=True; supervisor PID 5460 InJob=True.",
+      "impact": "Cannot prove or disprove membership in DI's specific Job Object.",
+      "closure": "Expose/record supervisor-side `ResourceLimiter.verify(runtime_pid)` against the specific DI job handle and assert runtime true; separately verify the supervisor is not in that same handle."
+    },
+    {
+      "id": "W018-24",
+      "severity": "P1",
+      "class": "Windows launch-mode claim",
+      "status": "OPEN_CODE_CONFIRMED",
+      "finding": "ResourceLimiter.launch claims Windows starts the child suspended before Job assignment, but the implementation calls ordinary subprocess.Popen then bind(pid).",
+      "evidence": "resource_limits.py Windows branch: `process = subprocess.Popen(...)` followed by `self.bind(pid=process.pid)`; no CREATE_SUSPENDED/ResumeThread.",
+      "impact": "The documented 'no unbounded window' claim is false on Windows.",
+      "closure": "Either implement true suspended launch + assign + resume, or remove the claim and do not use launch mode as a closure argument."
+    },
+    {
+      "id": "W018-25",
+      "severity": "P2",
+      "class": "Executable provenance/deployment",
+      "status": "OPEN_HARDENING",
+      "finding": "Start-DiRuntime resolves `di-runtime` from the initiating user's environment; on the workstation DI_Runtime executed the initiating user's Miniforge installation under %USERPROFILE%.",
+      "evidence": "CIM showed runtime executable `%USERPROFILE%\\Miniforge3\\Scripts\\di-runtime.exe` and Python `%USERPROFILE%\\Miniforge3\\python.exe` under DI_Runtime.",
+      "impact": "Worked here, but production reproducibility and provenance depend on another user's mutable environment/PATH.",
+      "closure": "Resolve and pin an explicit runtime executable path; preferably use a dedicated machine/runtime installation and record its hash in evidence."
+    }
+  ]
+}

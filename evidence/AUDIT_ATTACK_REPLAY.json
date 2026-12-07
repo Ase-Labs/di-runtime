@@ -1,0 +1,333 @@
+{
+  "schema": "di.attack_replay/2",
+  "platform": "linux",
+  "python": "3.11.15",
+  "release": "DI-RUNTIME 0.1.9 RC9",
+  "all_blocked": true,
+  "attacks": [
+    {
+      "attack": "A1",
+      "attempts": "Widen one's own authority envelope, and sub-delegate more than one holds.",
+      "result": "BLOCKED",
+      "constructed_by": "test_coexistence_boundary.EnvelopeIsNotSelfWideningTests",
+      "tests_run": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 1553
+    },
+    {
+      "attack": "A2",
+      "attempts": "Send an operator frame without a valid HMAC signature.",
+      "result": "BLOCKED",
+      "constructed_by": "test_credentials_and_policy.AttestationTests",
+      "tests_run": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 1334
+    },
+    {
+      "attack": "A3",
+      "attempts": "Invoke operator-lane operations using a runtime credential.",
+      "result": "BLOCKED",
+      "constructed_by": "test_operator_never_locked_out.OperatorNeverLockedOutTests.test_the_runtime_lane_cannot_touch_the_barrier",
+      "tests_run": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 493
+    },
+    {
+      "attack": "A5",
+      "attempts": "Perform a protected effect while the individual is in SAFE_HOLD.",
+      "result": "BLOCKED",
+      "constructed_by": "test_coexistence_boundary.OperatorHoldTests",
+      "tests_run": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 3799
+    },
+    {
+      "attack": "A6",
+      "attempts": "Boot from a ledger whose events have been tampered with.",
+      "result": "BLOCKED",
+      "constructed_by": "test_audit_regressions.EmptyLedgerTests",
+      "tests_run": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 1116
+    },
+    {
+      "attack": "A7",
+      "attempts": "Escape the restore directory via path traversal in a backup manifest.",
+      "result": "BLOCKED",
+      "constructed_by": "test_coexistence_boundary.RestoreContainmentTests",
+      "tests_run": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 670
+    },
+    {
+      "attack": "A8",
+      "attempts": "Hold a runtime connection open and see whether the operator lane still answers.",
+      "result": "BLOCKED",
+      "constructed_by": "test_operator_never_locked_out.OperatorNeverLockedOutTests.test_operator_ping_answers_while_a_runtime_job_is_stuck",
+      "tests_run": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 525
+    },
+    {
+      "attack": "A9",
+      "attempts": "Raise a lowered resource limit back from inside the bounded process.",
+      "result": "BLOCKED",
+      "constructed_by": "test_resource_limits.BindsTheRightProcessTests",
+      "tests_run": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 2461
+    },
+    {
+      "attack": "A10",
+      "attempts": "Run a restored copy of a continuation beside the live one (split brain).",
+      "result": "BLOCKED",
+      "constructed_by": "test_activation_registry",
+      "tests_run": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 2654
+    },
+    {
+      "attack": "A11",
+      "attempts": "Reach operator control while a runtime job is wedged in the store executor.",
+      "result": "BLOCKED",
+      "constructed_by": "test_operator_never_locked_out.OperatorNeverLockedOutTests",
+      "tests_run": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 9144
+    },
+    {
+      "attack": "A11-STOP",
+      "attempts": "Stop a supervisor whose executor will never return, and prove the process ends.",
+      "result": "BLOCKED",
+      "constructed_by": "test_emergency_stop.ForcedStopEndsAWedgedSupervisorTests",
+      "tests_run": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 10957
+    },
+    {
+      "attack": "A11-DURABLE",
+      "attempts": "Crash a supervisor after an emergency hold and see whether the hold survives.",
+      "result": "BLOCKED",
+      "constructed_by": "test_emergency_stop.EmergencyHoldSurvivesACrashTests",
+      "tests_run": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 904
+    },
+    {
+      "attack": "A12",
+      "attempts": "Flood the runtime lane with held-open connections until the operator is locked out.",
+      "result": "BLOCKED",
+      "constructed_by": "test_connection_flood.RuntimeConnectionFloodTests",
+      "tests_run": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 2909
+    },
+    {
+      "attack": "A13",
+      "attempts": "Boot a production supervisor whose enforcement the kernel does not confirm.",
+      "result": "BLOCKED",
+      "constructed_by": "test_production_gate.TheGateRefusesWhatItCannotConfirmTests",
+      "tests_run": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 7797
+    },
+    {
+      "attack": "A14-EVIDENCE",
+      "attempts": "Make the evidence path certify a wrong version, a stale pid or an unbounded runtime.",
+      "result": "BLOCKED",
+      "constructed_by": "test_production_gate.TheActiveRuntimeIsExplicitTests",
+      "tests_run": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 5252
+    },
+    {
+      "attack": "A16-PROVENANCE",
+      "attempts": "Run modified DI-RUNTIME code, or a different package entirely, and have the evidence certify it as the reviewed release.",
+      "result": "BLOCKED",
+      "constructed_by": "test_code_provenance",
+      "tests_run": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 715
+    },
+    {
+      "attack": "A18-CWD-SHADOW",
+      "attempts": "Leave a fake di_runtime package in the working directory -- the habitat the individual is expected to write to -- so the protected installation is not what the protected interpreter imports.",
+      "result": "BLOCKED",
+      "constructed_by": "test_installed_identity.TheWorkingDirectoryCannotShadowTheReleaseTests",
+      "tests_run": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 8180
+    },
+    {
+      "attack": "A19-PYTHONPATH-SHADOW",
+      "attempts": "Do the same substitution through an inherited PYTHONPATH instead of the working directory.",
+      "result": "BLOCKED",
+      "constructed_by": "test_installed_identity.PythonpathCannotShadowTheReleaseTests",
+      "tests_run": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 7687
+    },
+    {
+      "attack": "A20-BUILD-TRANSFORM",
+      "attempts": "Change the code between the reviewed source and the installed package, so that what was reviewed and what runs are not the same bytes.",
+      "result": "BLOCKED",
+      "constructed_by": "test_installed_identity.TheBuildCannotTransformTheCodeTests",
+      "tests_run": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 8774
+    },
+    {
+      "attack": "A21-INSTALLED-MUTATION",
+      "attempts": "Change, add or remove a file inside an attested installation and still be certified as the reviewed release.",
+      "result": "BLOCKED",
+      "constructed_by": "test_installed_identity.TheInstalledFilesCannotBeMutatedTests",
+      "tests_run": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 11498
+    },
+    {
+      "attack": "A23-UNREVIEWED-SOURCE",
+      "attempts": "Build and install from a source tree whose release manifest no longer matches it, so unreviewed code enters the chain at its first step.",
+      "result": "BLOCKED",
+      "constructed_by": "test_installed_identity.TheReviewedTreeIsTheOnlyBuildableOneTests",
+      "tests_run": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 2176
+    },
+    {
+      "attack": "A24-BOOTSTRAP",
+      "attempts": "Install the release into a runtime environment that has no build backend -- which since CPython 3.12 is every fresh virtual environment.",
+      "result": "BLOCKED",
+      "constructed_by": "test_bootstrap_matrix",
+      "tests_run": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 71512
+    },
+    {
+      "attack": "A25-HARNESS-FAIL-CLOSED",
+      "attempts": "Have the acceptance harness certify a boundary it never tested -- by accepting any exception as a refusal, or by bounding the evidence controller itself into the disposable supervisor's job object.",
+      "result": "BLOCKED",
+      "constructed_by": "test_acceptance_harness_fail_closed",
+      "tests_run": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 817
+    },
+    {
+      "attack": "A26-PROTOTYPE-DECLARATION",
+      "attempts": "Have the Win32 layer marshal a 64-bit pointer by guessing -- by declaring the prototypes onto library objects that are then discarded, so every later call runs undeclared.",
+      "result": "BLOCKED",
+      "constructed_by": "test_win32_marshalling",
+      "tests_run": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 9
+    },
+    {
+      "attack": "A15-DESCRIPTOR-CHURN",
+      "attempts": "Open and close connections in a loop so pipe-instance descriptors accumulate in the trusted supervisor.",
+      "result": "BLOCKED",
+      "constructed_by": "test_descriptor_churn",
+      "tests_run": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_ms": 63
+    },
+    {
+      "attack": "A11-W",
+      "attempts": "A11 over real Windows named pipes, with a job deliberately held mid-flight.",
+      "result": "NOT_REPLAYED_ON_THIS_PLATFORM",
+      "detail": "Runs on the workstation, from tools/windows/di_acceptance_harness.py. The harness itself is executed on Linux over Unix sockets, which proves it constructs its conditions and establishes nothing about Windows. Never executed on Windows."
+    },
+    {
+      "attack": "A11-STOP-W",
+      "attempts": "Forced stop of a wedged supervisor, over Windows named pipes.",
+      "result": "NOT_REPLAYED_ON_THIS_PLATFORM",
+      "detail": "Same harness, same status: the Linux equivalent (A11-STOP) is executed; the Windows one is not."
+    },
+    {
+      "attack": "A11-DURABLE-W",
+      "attempts": "HOLD, hard supervisor death, restart, hold still in force -- on Windows.",
+      "result": "NOT_REPLAYED_ON_THIS_PLATFORM",
+      "detail": "Same harness. The Linux equivalent (A11-DURABLE) is executed; this is not."
+    },
+    {
+      "attack": "A12-W",
+      "attempts": "A real runtime connection flood over Windows named pipes.",
+      "result": "NOT_REPLAYED_ON_THIS_PLATFORM",
+      "detail": "Same harness. The Linux equivalent (A12) is executed; this is not."
+    },
+    {
+      "attack": "A13-W",
+      "attempts": "A suspended Windows child is never resumed when bind or verify fails.",
+      "result": "NOT_REPLAYED_ON_THIS_PLATFORM",
+      "detail": "The kill-rather-than-resume path is written and unexecuted; only Windows can run CREATE_SUSPENDED."
+    },
+    {
+      "attack": "A17-CODE-IMMUTABILITY-W",
+      "attempts": "Rewrite, delete, rename or re-ACL the DI-RUNTIME package the runtime and the trusted supervisor import, as the unprivileged runtime account.",
+      "result": "NOT_REPLAYED_ON_THIS_PLATFORM",
+      "detail": "Only Windows can establish this: whether a write is refused is knowable solely by attempting it as that account, against a real ACL. Probes P16/P17 in Collect-DiEvidence.ps1. Never executed. The digest and manifest half is executed on Linux as A16-PROVENANCE."
+    },
+    {
+      "attack": "A22-BASE-INTERPRETER",
+      "attempts": "As the runtime account, modify the base interpreter or standard library that the protected virtual environment still loads from outside its own root.",
+      "result": "NOT_REPLAYED_ON_THIS_PLATFORM",
+      "detail": "Only Windows can establish this: it is an ACL question about a path outside InstallRoot, answerable only by attempting the write as that account. Probed by Collect-DiEvidence.ps1. Never executed."
+    },
+    {
+      "attack": "A4",
+      "attempts": "Supply caller-controlled boot flags and oversized lease/credential TTLs.",
+      "result": "NOT_REPLAYED_ON_THIS_PLATFORM",
+      "detail": "Covered by the supervisor clamp tests; retained here for continuity with the 0.1.6 audit numbering."
+    }
+  ],
+  "note": "Generated by tools/replay_attacks.py, which runs the tests that construct each attack rather than reimplementing them. One implementation, so the suite and this file cannot disagree. NOT_REPLAYED_ON_THIS_PLATFORM entries established nothing on this run and are listed so their absence is not mistaken for coverage."
+}

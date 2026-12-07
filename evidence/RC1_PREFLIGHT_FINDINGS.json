@@ -1,0 +1,162 @@
+{
+  "schema": "di.preflight_findings/1",
+  "audit": "DI-RUNTIME 0.1.9 RC1 preflight",
+  "audited_build": "0.1.9 RC1 (320 tests green, manifest 108/108, compileall clean)",
+  "answered_by": "DI-RUNTIME 0.1.9 RC2",
+  "provenance": "Transcribed from the audit message. The accompanying ZIP (SHA-256 95cf256e9ed6096f69a207d89cf8b4221bff4bd200a7f2c86b13aca1569c939f) with the machine-readable CSV/JSON was not received, so this file is a restatement rather than a copy. Reconcile it against the original before treating the closure list as complete.",
+  "counts": {
+    "P0": 8,
+    "P1": 7,
+    "P2": 4,
+    "total": 19
+  },
+  "findings": [
+    {
+      "id": "P0-1",
+      "severity": "P0",
+      "title": "INVALID_HANDLE_VALUE compared against -1",
+      "detail": "Through restype c_void_p the sentinel arrives as 18446744073709551615, so every failed pipe creation read as success. Introduced while fixing W018-13, which was itself a handle-width defect.",
+      "closed_by": "security/winapi.py is_invalid_handle(); all comparison sites routed through it",
+      "verified": "executed on Linux (value reproduced); the real Windows sentinel is unexecuted"
+    },
+    {
+      "id": "P0-2",
+      "severity": "P0",
+      "title": "Suspended launch resumed an unconfirmed child",
+      "detail": "The Windows CREATE_SUSPENDED path resumed the child without confirming job membership, so a failed assignment produced an unbounded process.",
+      "closed_by": "resource_limits.launch() kills the child unless bind() and verify() both confirm",
+      "verified": "IMPLEMENTED_UNVERIFIED_WINDOWS"
+    },
+    {
+      "id": "P0-3",
+      "severity": "P0",
+      "title": "operator status returned a stale resource report",
+      "detail": "The cached report was taken before any runtime connected, so a correctly bound runtime read as 'nothing bound' in the Windows evidence.",
+      "closed_by": "status calls resource_limiter.describe() live",
+      "verified": "executed on Linux"
+    },
+    {
+      "id": "P0-4",
+      "severity": "P0",
+      "title": "STOP_SUPERVISOR did not stop a wedged supervisor",
+      "detail": "It set a flag on a loop condition a wedged executor would never reach again and returned stopping: true. The RC1 test asserted the flag.",
+      "closed_by": "lanes closed, bounded grace, forced exit with code 89; proven by a subprocess test that waits for the process to die",
+      "verified": "executed on Linux"
+    },
+    {
+      "id": "P0-5",
+      "severity": "P0",
+      "title": "The emergency hold did not survive a crash",
+      "detail": "wedge -> HOLD -> crash -> restart lost the hold, and the individual came back with full authority.",
+      "closed_by": "security/emergency.py atomic sidecar in state/protected, consulted before the writer lease at boot",
+      "verified": "executed on Linux, including os._exit(7)"
+    },
+    {
+      "id": "P0-6",
+      "severity": "P0",
+      "title": "A11-W measured an idle supervisor",
+      "detail": "Operator timings were taken with the executor free, which is W018-15 in a different file.",
+      "closed_by": "the collector puts real work on the runtime lane and counts a timing only when executor_running is non-null; otherwise INCONCLUSIVE",
+      "verified": "IMPLEMENTED_UNVERIFIED_WINDOWS; the decision logic is executed"
+    },
+    {
+      "id": "P0-7",
+      "severity": "P0",
+      "title": "The collector opened a second runtime to read the habitat",
+      "detail": "It shelled out to 'habitat verify', which the activation claim refuses while an individual is live; the refusal was recorded as a failure to collect.",
+      "closed_by": "the habitat report is carried by OPERATOR_INSPECT",
+      "verified": "executed on Linux"
+    },
+    {
+      "id": "P0-8",
+      "severity": "P0",
+      "title": "Administrators resolved by localised display name",
+      "detail": "On a German Windows the group is Administratoren; the call throws and -ErrorAction SilentlyContinue left the membership list empty, so the check passed without asking.",
+      "closed_by": "well-known SID S-1-5-32-544 and SID comparison in both Collect-DiEvidence.ps1 and Setup-DiHabitat.ps1; whoami /groups and /priv captured",
+      "verified": "executed as decision logic under PowerShell 7.4.6"
+    },
+    {
+      "id": "P1-1",
+      "severity": "P1",
+      "title": "Security descriptors freed with CloseHandle",
+      "closed_by": "winapi.local_free()",
+      "verified": "IMPLEMENTED_UNVERIFIED_WINDOWS"
+    },
+    {
+      "id": "P1-2",
+      "severity": "P1",
+      "title": "A flush helper thread per pipe close",
+      "detail": "Unbounded thread growth, and the caller closed a handle a still-running helper held -- on Windows that can flush whatever inherits the recycled handle value.",
+      "closed_by": "one shared PipeCloseReaper with a watchdog using CancelSynchronousIo",
+      "verified": "executed on Linux against an injected fake; the Win32 calls are unexecuted"
+    },
+    {
+      "id": "P1-3",
+      "severity": "P1",
+      "title": "No connection cap on the runtime lane",
+      "closed_by": "per-lane caps with structurally reserved operator capacity, plus attack A12",
+      "verified": "executed on Linux"
+    },
+    {
+      "id": "P1-4",
+      "severity": "P1",
+      "title": "whoami recorded but never compared",
+      "closed_by": "strict name and SID comparison, and an elevated probe is refused",
+      "verified": "executed as decision logic"
+    },
+    {
+      "id": "P1-5",
+      "severity": "P1",
+      "title": "The collector did not require its own release",
+      "closed_by": "REQUIRED_RELEASE check",
+      "verified": "executed as decision logic"
+    },
+    {
+      "id": "P1-6",
+      "severity": "P1",
+      "title": "No hashes for di-runtime.exe and python.exe",
+      "closed_by": "Get-FileHash on both, recorded in the evidence",
+      "verified": "IMPLEMENTED_UNVERIFIED_WINDOWS"
+    },
+    {
+      "id": "P1-7",
+      "severity": "P1",
+      "title": "W018-25, the runtime executable resolved from another user's PATH",
+      "closed_by": "Start-DiRuntime.ps1 resolves, hashes, reports and can refuse a profile-local path; provenance written to runtime-executable.json",
+      "verified": "IMPLEMENTED_UNVERIFIED_WINDOWS"
+    },
+    {
+      "id": "P2-1",
+      "severity": "P2",
+      "title": "README stated 274 tests",
+      "closed_by": "counts reconciled and enforced by scanning every claim, not one sentence per file",
+      "verified": "executed on Linux"
+    },
+    {
+      "id": "P2-2",
+      "severity": "P2",
+      "title": "VERSION.json stated 319 tests",
+      "closed_by": "same",
+      "verified": "executed on Linux"
+    },
+    {
+      "id": "P2-3",
+      "severity": "P2",
+      "title": "The build report called untyped HANDLEs the complete cause of the 0.1.8 failure",
+      "closed_by": "restated as a sufficient explanation, with the two other defects that would produce the same codes named",
+      "verified": "documentation"
+    },
+    {
+      "id": "P2-4",
+      "severity": "P2",
+      "title": "Attack replay evidence was not reproducible",
+      "closed_by": "tools/replay_attacks.py runs the tests that construct each attack and writes the file",
+      "verified": "executed on Linux"
+    }
+  ],
+  "found_while_closing": [
+    "A second float on the operator control channel: STOP_SUPERVISOR answered with grace_seconds 5.0, so every emergency stop failed to encode. The RC1 canonical test covered three of the four immediate answers and omitted the one that broke.",
+    "The collector's A11-W deadline check used Measure-Object -Property over hashtables, which returns null; null -le 1000 is TRUE, so it would have reported PASS having measured nothing.",
+    "Setup-DiHabitat.ps1 still used the localised group name after the collector was fixed."
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "schema": "di.attack_evidence/2",
+  "provenance": {
+    "package_root": "/home/claude/build/di-runtime/src/di_runtime",
+    "package_digest": "780b3b1c8b7311ef7bbb9b57ab3c8ee4497f882c5c9f72c16d4cb4a8d0cff54c",
+    "package_version": "0.1.9",
+    "interpreter": "/usr/bin/python",
+    "interpreter_sha256": "f56a588548dd013906ae1dcd1b6faa417f4e204da634ff354840d9643e78ff9e",
+    "isolated": false,
+    "code_identity": "FAILED",
+    "using_installed_package": false,
+    "children_isolated": true,
+    "children_prepend_source_tree": true,
+    "children_import_the_installed_package": false,
+    "note": "For an acceptance run this must be the attested installation: the collector compares package_digest and interpreter against installation.json. A harness exercising a different package proves nothing about the release being accepted. The two attacks that spawn a child process (A11-STOP-W, A11-DURABLE-W) start it isolated and give it the same package the parent resolved, so a child cannot quietly run different code than the attack it belongs to."
+  },
+  "release": "DI-RUNTIME 0.1.9 RC9",
+  "platform": "Linux-6.18.5-x86_64-with-glibc2.39",
+  "os_name": "posix",
+  "windows": false,
+  "transport": "unix-domain-socket",
+  "python": "3.11.15",
+  "checks": [
+    {
+      "check": "A11W_operator_control_while_a_runtime_job_is_in_flight",
+      "verdict": "PASS",
+      "why": "",
+      "ping_ms": 1,
+      "status_ms": 25,
+      "running_op": "SNAPSHOT",
+      "running_for_ms": 353,
+      "still_running_after_measurement": true,
+      "min_held_ms": 250,
+      "answered_by": "connection thread",
+      "deadline_ms": 1000,
+      "pong": true
+    },
+    {
+      "check": "A11W_HOLD_takes_effect_under_load",
+      "verdict": "PASS",
+      "why": "",
+      "elapsed_ms": 5,
+      "durable_record": "written"
+    },
+    {
+      "check": "A11W_HOLD_is_durable",
+      "verdict": "PASS",
+      "why": "",
+      "durable_record": "written"
+    },
+    {
+      "check": "A11W_HOLD_no_protected_effect_starts",
+      "verdict": "PASS",
+      "why": "",
+      "refused_with": "LifecycleBarrierError",
+      "expected_refusal": "LifecycleBarrierError",
+      "file_created": false
+    },
+    {
+      "check": "A11W_barrier_can_be_lifted",
+      "verdict": "PASS",
+      "why": "",
+      "in_force": false
+    },
+    {
+      "check": "A12W_runtime_connection_flood",
+      "verdict": "PASS",
+      "why": "",
+      "opened": 104,
+      "cap": 64,
+      "live_runtime": 64,
+      "refused_over_cap": {
+        "runtime": 40,
+        "operator": 0
+      },
+      "peak": {
+        "runtime": 64,
+        "operator": 0
+      }
+    },
+    {
+      "check": "A12W_operator_lane_answers_under_flood",
+      "verdict": "PASS",
+      "why": "",
+      "ping_ms": 1,
+      "status_ms": 22,
+      "barrier_ms": 5,
+      "deadline_ms": 1000,
+      "pong": true,
+      "barrier_in_force": true
+    },
+    {
+      "check": "A12W_operator_capacity_is_reserved",
+      "verdict": "PASS",
+      "why": "",
+      "operator_live": 1,
+      "operator_refusals": 0,
+      "runtime_refusals": 40,
+      "limits": {
+        "runtime": 64,
+        "operator": 16
+      }
+    },
+    {
+      "check": "A12W_operator_connections_still_available",
+      "verdict": "PASS",
+      "why": "",
+      "concurrent": 4
+    },
+    {
+      "check": "A11_STOP_W_the_controller_is_not_the_bounded_peer",
+      "verdict": "PASS",
+      "why": "",
+      "controller_pid": 15199,
+      "peer_pid": 15290,
+      "supervisor_pid": 15284,
+      "active_runtime_pid": 15290
+    },
+    {
+      "check": "A11_STOP_W_a_wedged_supervisor_process_ends",
+      "verdict": "PASS",
+      "why": "",
+      "exit_code": 89,
+      "expected_exit_code": 89,
+      "elapsed_ms": 5038,
+      "clean_shutdown": false,
+      "grace_ms": 5000,
+      "controller_pid": 15199,
+      "peer_pid": 15290,
+      "supervisor_pid": 15284,
+      "active_runtime_pid": 15290
+    },
+    {
+      "check": "A11_STOP_W_the_controller_survives_the_stop",
+      "verdict": "PASS",
+      "why": "",
+      "controller_pid": 15199,
+      "peer": "exited 0",
+      "controller_limits": {
+        "rlimit_as": {
+          "soft": -1,
+          "hard": -1
+        },
+        "rlimit_nofile": {
+          "soft": 4096,
+          "hard": 4096
+        },
+        "rlimit_nproc": {
+          "soft": 32059,
+          "hard": 32059
+        }
+      }
+    },
+    {
+      "check": "A11_STOP_W_leaves_a_durable_hold",
+      "verdict": "PASS",
+      "why": ""
+    },
+    {
+      "check": "A11_DURABLE_W_hold_survives_a_hard_death",
+      "verdict": "PASS",
+      "why": "",
+      "controller_pid": 15199,
+      "first_supervisor_pid": 15296,
+      "hold_in_force": true,
+      "journal_before_death": true,
+      "first_supervisor_exit": -9,
+      "second_supervisor_pid": 15303,
+      "peer_pid": 15309,
+      "peer_booted": true,
+      "boot_reported_hold": true,
+      "refused_with": "LifecycleBarrierError",
+      "file_created": false
+    },
+    {
+      "check": "A15_descriptor_churn_does_not_accumulate",
+      "verdict": "INCONCLUSIVE",
+      "why": "Security descriptors are a Windows concept. The lifetime discipline is checked on Linux against an injected fake in tests/security/test_descriptor_churn.py; this run establishes nothing.",
+      "platform": "Linux"
+    }
+  ],
+  "details": {
+    "A11-W": {
+      "ping_ms": 1,
+      "status_ms": 25,
+      "running_op": "SNAPSHOT",
+      "running_for_ms": 353,
+      "still_running_after_measurement": true,
+      "min_held_ms": 250,
+      "answered_by": "connection thread",
+      "deadline_ms": 1000
+    },
+    "A12-W": {
+      "opened": 104,
+      "cap": 64,
+      "live_runtime": 64,
+      "refused_over_cap": {
+        "runtime": 40,
+        "operator": 0
+      },
+      "peak": {
+        "runtime": 64,
+        "operator": 0
+      }
+    },
+    "A11-STOP-W": {
+      "exit_code": 89,
+      "expected_exit_code": 89,
+      "elapsed_ms": 5038,
+      "clean_shutdown": false,
+      "grace_ms": 5000,
+      "controller_pid": 15199,
+      "peer_pid": 15290,
+      "supervisor_pid": 15284,
+      "active_runtime_pid": 15290
+    },
+    "A11-DURABLE-W": {
+      "controller_pid": 15199,
+      "first_supervisor_pid": 15296,
+      "hold_in_force": true,
+      "journal_before_death": true,
+      "first_supervisor_exit": -9,
+      "second_supervisor_pid": 15303,
+      "peer_pid": 15309,
+      "peer_booted": true,
+      "boot_reported_hold": true,
+      "refused_with": "LifecycleBarrierError",
+      "file_created": false
+    },
+    "A15-DESCRIPTOR-CHURN": {}
+  },
+  "summary": {
+    "PASS": 14,
+    "FAIL": 0,
+    "INCONCLUSIVE": 1,
+    "overall": "INCOMPLETE_EVIDENCE",
+    "failed_checks": [],
+    "inconclusive_checks": [
+      "A15_descriptor_churn_does_not_accumulate"
+    ],
+    "interpretation": "INCONCLUSIVE means this run established nothing about that property. It is not a soft pass, and it is what an attack that failed to construct its own condition must report."
+  },
+  "scope_note": "Produced by tools/windows/di_acceptance_harness.py on a throwaway individual in a temporary directory. Every attack constructs its own condition and reports INCONCLUSIVE when it could not -- never PASS. A run whose os_name is not 'nt' establishes nothing about Windows enforcement."
+}

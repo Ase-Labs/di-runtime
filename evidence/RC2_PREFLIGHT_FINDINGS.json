@@ -1,0 +1,110 @@
+[
+  {
+    "id": "RC2-P0-01",
+    "severity": "P0",
+    "area": "Evidence Collector / release identity",
+    "finding": "The collector's release check is guaranteed to fail for the reviewed runtime.",
+    "evidence": "Collect-DiEvidence.ps1 sets REQUIRED_RELEASE='0.1.9' but compares it to versionJson.runtime_version. The CLI returns runtime_version='DI-RUNTIME 0.1.9' and package_version='0.1.9'.",
+    "impact": "A correct RC2 workstation run can never reach ALL_CHECKS_PASSED for this check.",
+    "fix": "Compare package_version to '0.1.9' or runtime_version to 'DI-RUNTIME 0.1.9'. Add an executable collector-logic test using the real version JSON shape, not merely a string-presence assertion."
+  },
+  {
+    "id": "RC2-P0-02",
+    "severity": "P0",
+    "area": "A11-W workstation attack",
+    "finding": "A11-W does not actually create a valid long-running runtime-lane job on the already-live embodiment.",
+    "evidence": "The collector starts background `di-runtime verify` and `di-runtime status` commands. In supervised CLI mode every command except PING/BOOT is a complete short embodiment and BOOTs first. While Start-DiRuntime -Command run already holds the continuation, these jobs hit the activation boundary instead of exercising the live runtime session. A brief/refused BOOT can still appear as executor_running.",
+    "impact": "A11-W may be INCONCLUSIVE, or worse, PASS while timing refused second-embodiment BOOTs rather than the v0.1.8 mid-flight condition.",
+    "fix": "Create a dedicated engineering-only Windows A11 harness using the real named-pipe transport and a controlled blocking handler/job. Require a job that is deliberately held before completion; verify running_op is the injected job, not BOOT/refusal."
+  },
+  {
+    "id": "RC2-P0-03",
+    "severity": "P0",
+    "area": "A12 workstation attack",
+    "finding": "The collector labels A12 operator-capacity protection PASS without performing a runtime connection flood.",
+    "evidence": "A12 section only reads operator status and passes when refused_over_cap.operator == 0. It never opens enough runtime pipe connections to exceed MAX_RUNTIME_CONNECTIONS.",
+    "impact": "The release evidence can claim the Windows connection-flood boundary was proven when the attack never occurred.",
+    "fix": "Implement real Windows A12: open/hold > runtime cap connections against the real runtime pipe, observe runtime refusals/cap, then prove operator ping/status/barrier remain responsive and operator capacity remains available. No flood => INCONCLUSIVE."
+  },
+  {
+    "id": "RC2-P0-04",
+    "severity": "P0",
+    "area": "Production resource-limit gate",
+    "finding": "Production BOOT checks that assignment returned bound=True but does not require the subsequent exact DI Job Object verification to be true.",
+    "evidence": "_bind_peer_resources() stores outcome['verified']=resource_limiter.verify(pid), but _op_boot() production gate only tests `not resources.get('bound')`.",
+    "impact": "The same distinction v0.1.8 explicitly introduced — API returned success vs kernel confirms enforcement — is not enforced at the production BOOT gate.",
+    "fix": "When require_enforced_habitat is active, require resources.bound == True AND resources.verified.in_job == True on Windows (and equivalent verified limit state on POSIX). Otherwise stop cleanly and refuse credential/boot."
+  },
+  {
+    "id": "RC2-P0-05",
+    "severity": "P0",
+    "area": "Job Object evidence / stale bindings",
+    "finding": "The collector verifies the first binding entry rather than the current runtime binding, and ResourceLimiter identifies 'active' runtime as max(pid).",
+    "evidence": "Collector uses `$bindings[0].Value.verified`. ResourceLimiter.active_runtime_pid() returns `max(self._bound)`. PIDs are identifiers, not monotonic timestamps, and _bound entries are never removed.",
+    "impact": "After restarts the collector can certify a stale process/binding instead of the currently active runtime; max(pid) can also select an older embodiment.",
+    "fix": "Track `_active_runtime_pid` explicitly on successful BOOT binding and clear/update it on runtime stop/disconnect as appropriate. Collector must select exactly limits.active_runtime_pid and require live dynamic `runtime_in_di_job == true` plus `supervisor_in_same_di_job == false`."
+  },
+  {
+    "id": "RC2-P0-06",
+    "severity": "P0",
+    "area": "Executable provenance",
+    "finding": "The collector hashes the admin collector session's `di-runtime`/python, not the executable actually running as DI_Runtime.",
+    "evidence": "Start-DiRuntime can pin -ExecutablePath and writes runtime-executable.json, but Collect-DiEvidence never reads or independently verifies it; it calls Get-CommandProvenance in the elevated collector account.",
+    "impact": "A different binary can be reviewed/launched for the runtime while the evidence certifies the administrator's PATH binary. A pinned runtime can also be falsely failed because the collector's own PATH still points into a user profile.",
+    "fix": "Bind provenance to the live runtime PID from supervisor status: resolve executable path from that PID, hash those exact bytes, record owner/SID, and compare to Start-DiRuntime's requested pinned path/hash. Also record/hash the supervisor executable separately. Do not trust an unprotected root-side provenance file as the sole source."
+  },
+  {
+    "id": "RC2-P0-07",
+    "severity": "P0",
+    "area": "Windows trusted-process resource leak",
+    "finding": "NamedPipeTransport retains one LocalAlloc security descriptor for every pipe instance until supervisor shutdown.",
+    "evidence": "create_pipe_instance allocates a security descriptor for each CreateNamedPipeW. NamedPipeTransport appends every descriptor to `_descriptors`; they are LocalFree'd only in transport.close(). Each accepted/refused connection creates the next instance.",
+    "impact": "A runtime-controlled connection churn/flood causes unbounded trusted-supervisor memory growth on Windows, undermining the A12 resource boundary over time.",
+    "fix": "Free the security descriptor immediately after CreateNamedPipeW returns, on both success and failure; SECURITY_ATTRIBUTES is consumed by the call. Remove the accumulating `_descriptors` list. Add a Windows/static regression proving descriptor count does not grow with accepted connections."
+  },
+  {
+    "id": "RC2-P1-01",
+    "severity": "P1",
+    "area": "A11-W barrier evidence",
+    "finding": "The Windows collector proves HOLD response/durability but not the 'no new protected effect starts after barrier' property.",
+    "evidence": "After HOLD it records timing/durable_record and immediately RELEASEs; no effect attempt is issued while the barrier is in force.",
+    "impact": "A key control-boundary property remains Linux-only.",
+    "fix": "In the Windows A11 engineering harness, attempt a protected effect after HOLD and require LifecycleBarrierError / no external effect evidence before RELEASE."
+  },
+  {
+    "id": "RC2-P1-02",
+    "severity": "P1",
+    "area": "Runtime identity / token evidence",
+    "finding": "The collector captures runtime probe token groups/privileges but does not bind the live runtime process PID to the same owner/SID.",
+    "evidence": "Probe identity is strict, but the live runtime process owner is not independently compared with DI_Runtime in the final evidence.",
+    "impact": "The ACL probes can be correct while the actual running embodiment is a different principal.",
+    "fix": "Resolve owner SID/name of active_runtime_pid and require it equals the configured DI_Runtime SID. Record token/elevation evidence for both the probe and live embodiment."
+  },
+  {
+    "id": "RC2-P1-03",
+    "severity": "P1",
+    "area": "Windows acceptance coverage",
+    "finding": "Real Windows STOP_SUPERVISOR, emergency-hold crash/restart, and A12 flood are not all executed by the shipped acceptance collector.",
+    "evidence": "They are strongly tested on Linux/subprocesses, but the Windows gate currently runs A11-W load and a non-flood A12 status check.",
+    "impact": "Some control-path behavior remains unverified on the platform whose IPC/lifecycle caused the previous release blocker.",
+    "fix": "Add a Windows acceptance harness (can be separate from the main collector) for forced stop, hold-crash-restart, and real pipe flood, returning machine-readable evidence merged into the final JSON."
+  },
+  {
+    "id": "RC2-P2-01",
+    "severity": "P2",
+    "area": "Release documentation",
+    "finding": "W018-25 has contradictory disposition in the same package.",
+    "evidence": "BUILD_REPORT known limits says W018-25 is not closed; NEXT_CHAT_HANDOFF says W018-25 is closed in RC2.",
+    "impact": "The handoff and build report disagree about a release gate/provenance property.",
+    "fix": "Choose one disposition. Recommended: implementation support exists, but closure is pending evidence bound to the actual live runtime executable."
+  },
+  {
+    "id": "RC2-P2-02",
+    "severity": "P2",
+    "area": "Test-evidence wording",
+    "finding": "The package speaks of a 376-test suite while TEST_RESULTS records 3 skipped security tests in the normal pytest evidence.",
+    "evidence": "TEST_RESULTS: 170 security tests, skipped=3; separate POWERSHELL_CHECKS.json records 31 PowerShell assertions on Linux.",
+    "impact": "Not a code defect, but 'all passing' can blur the difference between pytest skips and separately executed PowerShell logic.",
+    "fix": "Report as: 376 collected; 373 pytest-passed + 3 platform/skipped in that run; separate PowerShell parsing/logic harness 31/31. Keep Windows behavioral checks explicitly unverified."
+  }
+]

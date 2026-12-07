@@ -1,0 +1,72 @@
+{
+  "schema": "di.sid_smoke/1",
+  "release": "DI-RUNTIME 0.1.9 RC8",
+  "python": "3.13.13",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "isolated": true,
+  "package_root": "D:\\DI_Runtime_019_RC8\\Lib\\site-packages\\di_runtime",
+  "checks": [
+    {
+      "check": "current_user_sid",
+      "value": "S-1-5-21-3418149523-1301014680-896903063-1000",
+      "verdict": "PASS",
+      "sid": "S-1-5-21-3418149523-1301014680-896903063-1000"
+    },
+    {
+      "check": "process_sid_self",
+      "value": "S-1-5-21-3418149523-1301014680-896903063-1000",
+      "verdict": "PASS",
+      "sid": "S-1-5-21-3418149523-1301014680-896903063-1000"
+    },
+    {
+      "check": "process_owner_self",
+      "value": "<object>",
+      "verdict": "PASS",
+      "sid": "S-1-5-21-3418149523-1301014680-896903063-1000"
+    },
+    {
+      "check": "process_owner_child",
+      "value": "<object>",
+      "verdict": "PASS",
+      "sid": "S-1-5-21-3418149523-1301014680-896903063-1000"
+    },
+    {
+      "check": "sid_string_round_trip",
+      "value": "S-1-5-21-3418149523-1301014680-896903063-1000",
+      "verdict": "PASS",
+      "sid": "S-1-5-21-3418149523-1301014680-896903063-1000"
+    },
+    {
+      "check": "resource_limiter_prepare",
+      "detail": {
+        "container_ready": true,
+        "supervisor_executable_available": true,
+        "supervisor_owner": "S-1-5-21-3418149523-1301014680-896903063-1000",
+        "reason": null
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "summary": {
+    "PASS": 6,
+    "FAIL": 0,
+    "INCONCLUSIVE": 0,
+    "overall": "ALL_CHECKS_PASSED"
+  },
+  "note": "Win32 SID marshalling only. This says nothing about ACLs, pipes, job objects or the operator lane; it establishes that the token walk that killed RC7 completes.",
+  "provenance_of_this_file": {
+    "produced_by": "tools/windows/Test-DiSidSmoke.ps1 on the operator's Windows 11 workstation",
+    "recorded_as": "D:\\DI019_Test\\logs\\di-sid-smoke-RC8.json",
+    "why_it_is_here": "The FIRST piece of evidence in this package that was produced on real Windows rather than on the build machine. W019-RC7-P0-01 -- the Win32 SID pointer marshalling defect that killed the RC7 supervisor during startup -- is closed against this file, not against a Linux argument.",
+    "install_root": "D:\\DI_Runtime_019_RC8",
+    "installed_package_digest": "5985a606af04eb16e533f80e6f5d9bf98db89c6473e329618460b75e54f77355",
+    "wheel_sha256": "6cb05076f7b1c720efa3a1ff688063a5aeedc9bbc9e6632fc25b20fc8f93f449",
+    "archive_sha256": "e9eefe1abb02101758f07cab5724f28c7d012d5eb4baf7d921bfc05dfbfa5f55",
+    "what_it_does_not_establish": [
+      "the supervisor has still never served a request on Windows",
+      "no runtime has booted under a Windows job object",
+      "no named pipe has carried a frame",
+      "every A*-W attack, and P16/P17/A22, remain unexecuted"
+    ]
+  }
+}

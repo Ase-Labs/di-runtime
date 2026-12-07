@@ -1,0 +1,56 @@
+[
+  {
+    "id": "RC3-P0-01",
+    "severity": "P0",
+    "area": "Runtime executable provenance",
+    "finding": "The shipped provenance comparison is structurally INCONCLUSIVE for the normal pip console-script deployment.",
+    "evidence": "Start-DiRuntime.ps1 records/hashes the resolved `di-runtime.exe` launcher. The supervisor identifies the process that actually owns the named-pipe connection; for a Python console script this is the child `python.exe`. The collector compares the launcher SHA-256 with the live process SHA-256 and explicitly returns INCONCLUSIVE when they differ. The previous workstation run already demonstrated exactly this process tree: di-runtime.exe parent -> python.exe child.",
+    "impact": "A correct, machine-wide Python installation can still never reach `ALL_CHECKS_PASSED`: launcher and interpreter are different binaries by design.",
+    "fix": "For the production/workstation path, launch the pinned interpreter directly: `<absolute python.exe> -m di_runtime.cli ...`. Record that interpreter path/hash as the requested executable and require the live peer PID to resolve to the same interpreter/hash. Keep console-script launching only as a development convenience, not as release evidence."
+  },
+  {
+    "id": "RC3-P0-02",
+    "severity": "P0",
+    "area": "Code/package provenance",
+    "finding": "Hashing python.exe (or the console launcher) does not attest the DI-RUNTIME Python code that was actually executed.",
+    "evidence": "Collect-DiEvidence.ps1 contains no MANIFEST.sha256 verification. ResourceLimiter.process_provenance hashes only the process executable. With an editable or ordinary Python installation, `python.exe` can remain byte-identical while `di_runtime/*.py` is changed.",
+    "impact": "The final evidence could claim the reviewed release ran even though the imported DI-RUNTIME source/package was modified after review.",
+    "fix": "Bind evidence to the reviewed package: verify the release MANIFEST before setup/run, record its SHA-256, record the installed distribution/package root, and verify the installed DI-RUNTIME source files (or a built wheel + installed RECORD) against a release artifact hash. Evidence must distinguish interpreter provenance from DI-RUNTIME code provenance."
+  },
+  {
+    "id": "RC3-P0-03",
+    "severity": "P0",
+    "area": "Trusted-code write boundary",
+    "finding": "The Windows habitat does not enforce or test that DI_Runtime cannot modify the runtime/supervisor installation or imported Python source.",
+    "evidence": "Setup-DiHabitat.ps1 hardens state, workspace and scratch, but not the installation/package source. Its own next-step instruction is `python -m pip install -e .`, which deliberately makes the installed package import from the editable project tree. No collector probe attempts to write/delete the live package source or installation files.",
+    "impact": "Whether the unprivileged embodiment can alter code that the trusted supervisor/runtime will execute on restart depends on inherited host ACLs. An OS trust boundary must not depend on the accident of the parent directory ACL.",
+    "fix": "Define a production installation root outside the individual's writable habitat. Install non-editably (prefer a built wheel in a dedicated venv/install root). ACL it so SYSTEM/Administrators/supervisor can modify, DI_Runtime has read+execute only. Add negative write/delete probes against both the interpreter/launcher directory and the actual imported `di_runtime` package directory."
+  },
+  {
+    "id": "RC3-P1-01",
+    "severity": "P1",
+    "area": "Trusted supervisor provenance",
+    "finding": "Start-DiSupervisor.ps1 still invokes bare `di-runtime` from the supervisor account PATH and has no pinned interpreter/package argument.",
+    "evidence": "The runtime starter gained executable pinning, but the trusted supervisor starter ends with `& di-runtime @arguments`. The collector records the live supervisor executable but has no expected release hash/package identity to compare it with.",
+    "impact": "The most trusted process in the architecture is still selected by mutable PATH state rather than the same explicit deployment identity used for release evidence.",
+    "fix": "Use the same pinned production interpreter/package root for both supervisor and runtime. Start supervisor as `<absolute python.exe> -m di_runtime.cli ...`; record and compare interpreter hash plus package/release manifest identity."
+  },
+  {
+    "id": "RC3-P1-02",
+    "severity": "P1",
+    "area": "Workstation deployment instructions",
+    "finding": "The setup script still instructs the release/workstation path to use editable installation.",
+    "evidence": "Setup-DiHabitat.ps1 prints `python -m pip install -e .` as step 1.",
+    "impact": "Editable installation undermines immutable/reproducible release provenance and leaves source ACLs outside the defined habitat policy.",
+    "fix": "Separate DEVELOPMENT and ACCEPTANCE/PRODUCTION instructions. Workstation acceptance must build/install a non-editable release artifact into the dedicated locked installation root; `-e` may remain only under a clearly labelled development path."
+  },
+  {
+    "id": "RC3-P2-01",
+    "severity": "P2",
+    "area": "Evidence wording",
+    "finding": "Machine-readable TEST_RESULTS.json uses `all_passed: true` while three tests are explicitly skipped.",
+    "evidence": "The human-readable release documents correctly state `412 collected, 409 passed, 3 skipped`; TEST_RESULTS.json also records the three skips but sets `all_passed` true.",
+    "impact": "Not a functional failure, but automated consumers can read `all_passed` more strongly than intended.",
+    "fix": "Prefer fields such as `no_failures: true`, `all_required_nonplatform_tests_passed: true`, plus explicit pass/skip totals. Reserve `all_passed` for zero skips or define its semantics in the schema."
+  }
+]

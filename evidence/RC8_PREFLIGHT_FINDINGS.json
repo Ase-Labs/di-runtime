@@ -1,0 +1,29 @@
+[
+  {
+    "id": "RC8-P0-01",
+    "severity": "P0",
+    "area": "Production BOOT gate / supervisor Job Object confirmation",
+    "finding": "The production gate allows BOOT when whether the supervisor is outside the individual's Job Object is unknown.",
+    "evidence": "server.py documents that all four production questions must be confirmed and 'unknown counts as no', but the fourth check is `if self.resource_limiter.supervisor_in_job() is True:`. Independent reproduction satisfied assignment, kernel confirmation and peer-PID equality, forced `supervisor_in_job()` to return None, and BOOT returned booted=True with a credential.",
+    "impact": "A Win32 verification failure can turn the fourth enforcement invariant from 'must prove supervisor is outside the DI job' into 'only reject if positively known inside'. This contradicts the fail-closed production-gate contract.",
+    "fix": "Read the result once and require it to be exactly False. `True`, `None`, unavailable/unknown or exception-derived uncertainty must refuse BOOT. Add negative tests for True, None and unavailable/error; only exact False may pass."
+  },
+  {
+    "id": "RC8-P1-01",
+    "severity": "P1",
+    "area": "Win32 SID smoke gate",
+    "finding": "Test-DiSidSmoke.ps1 describes seven mandatory checks but emits six checks and omits the DI_Runtime-owned child SID and 'production supervisor reaches both listeners' checks from the RC8 handoff.",
+    "evidence": "The script records current_user_sid, process_sid_self, process_owner_self, process_owner_child, sid_string_round_trip and resource_limiter_prepare. Its own comment explicitly says the DI_Runtime child check is deferred to the full collector. It also does not start a supervisor.",
+    "impact": "ALL_CHECKS_PASSED from the smoke file proves the repaired token walk for the administrator-side interpreter, but not the complete seven-check contract stated in the handoff.",
+    "fix": "Either rename/redefine the smoke contract as the six checks it really performs and keep the remaining checks for the next stage, or implement the missing checks. Do not claim seven when six are recorded."
+  },
+  {
+    "id": "RC8-P1-02",
+    "severity": "P1",
+    "area": "SID smoke fail-closed exit status",
+    "finding": "Test-DiSidSmoke.ps1 throws only when FAIL > 0; INCONCLUSIVE exits normally.",
+    "evidence": "The script computes overall=INCOMPLETE_EVIDENCE when any check is INCONCLUSIVE, but its final guard is only `if ($document.summary.FAIL -gt 0) { throw ... }`.",
+    "impact": "An operator or wrapper that relies only on process exit status could continue after incomplete SID evidence, even though VERSION.json correctly says to proceed only on ALL_CHECKS_PASSED.",
+    "fix": "Return failure/non-zero unless `summary.overall -eq 'ALL_CHECKS_PASSED'`."
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "RC6-P0-01",
+    "severity": "P0",
+    "area": "Windows acceptance harness / A11-DURABLE-W",
+    "finding": "A11-DURABLE-W can report PASS without exercising the lifecycle barrier at all.",
+    "evidence": "The harness calls DigitalIndividualRuntime.execute_effect() with keyword arguments such as capability_id and operation. The actual method signature accepts one EffectRequest object. The call therefore raises TypeError before effect/lifecycle enforcement. The harness accepts any exception as 'refused' and PASSes when the file is absent. This false-positive path was reproduced: refused_with='TypeError', file_created=False, result PASS.",
+    "impact": "The final Windows evidence can falsely certify that an emergency HOLD survived a hard death even though the protected-effect barrier was never tested.",
+    "fix": "Construct a valid EffectRequest (or use the valid SupervisorClient.execute_effect API) and require specifically LifecycleBarrierError. Any TypeError/argument/IO/path error must be FAIL, never PASS."
+  },
+  {
+    "id": "RC6-P0-02",
+    "severity": "P0",
+    "area": "A11-STOP-W / Job Object controller isolation",
+    "finding": "A11-STOP-W uses the main acceptance-harness process itself as the runtime peer that BOOTs against the disposable wedged supervisor.",
+    "evidence": "SupervisorClient is created in the parent harness process and BOOT obtains that process PID through the named pipe. The disposable supervisor then binds that PID into its DI Job Object. RC6 configures JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE. When the disposable supervisor is force-stopped and its last job handle closes, Windows is defined to terminate processes associated with that job. On POSIX the analogous design was empirically seen to lower the parent harness's own hard RLIMITs.",
+    "impact": "On Windows, a successful A11-STOP-W can terminate the evidence harness that is supposed to observe and record the success, or resource-bound/contaminate the controller process. The test architecture is not isolated from the failure domain it controls.",
+    "fix": "Use a separate disposable runtime-client subprocess R to connect/BOOT and become the bounded peer. Keep controller/evidence process H outside the disposable supervisor's DI Job. H uses only the operator lane to request STOP and records S/R termination. Assert active_runtime_pid == R and != H."
+  },
+  {
+    "id": "RC6-P1-01",
+    "severity": "P1",
+    "area": "Acceptance fail-closed semantics",
+    "finding": "A11-W effect-refusal evidence accepts any exception type rather than requiring the intended lifecycle barrier.",
+    "evidence": "The normal A11-W path currently happened to return LifecycleBarrierError in independent execution, but the acceptance condition is broader than the security claim.",
+    "impact": "A future unrelated defect (bad arguments, missing path, transport failure) could turn into a false PASS.",
+    "fix": "For all protected-effect refusal checks, PASS only on LifecycleBarrierError plus proof that no external effect occurred. Unexpected exceptions are FAIL/INCONCLUSIVE with the exact exception type."
+  },
+  {
+    "id": "RC6-P1-02",
+    "severity": "P1",
+    "area": "A11-DURABLE-W scenario fidelity",
+    "finding": "A11-DURABLE-W does not itself construct the stated operator-HOLD -> hard supervisor death -> supervisor restart sequence.",
+    "evidence": "The harness writes EmergencyControlJournal directly, hard-exits a DigitalIndividualRuntime child, then reopens the runtime directly. Separate unit tests cover pieces of operator-barrier/journal behavior, but the Windows acceptance item is named as an end-to-end supervisor crash scenario.",
+    "impact": "Even after fixing TypeError, the Windows acceptance evidence would prove journal persistence but not the complete operator-control crash/restart chain claimed by the check name.",
+    "fix": "Drive HOLD through OperatorClient on a disposable supervisor, verify the durable journal, hard-kill that supervisor (not graceful stop), start a fresh supervisor/runtime peer, then issue a valid protected effect and require LifecycleBarrierError. If kept as a lower-level journal test instead, rename it and do not use it as the end-to-end release gate."
+  },
+  {
+    "id": "RC6-P2-01",
+    "severity": "P2",
+    "area": "Evidence provenance / release labeling",
+    "finding": "The RC6 acceptance harness still prints an RC5 banner.",
+    "evidence": "tools/windows/di_acceptance_harness.py prints `DI-RUNTIME 0.1.9 RC5 - acceptance attack harness`.",
+    "impact": "Machine/operator evidence can be misidentified as coming from the previous release candidate.",
+    "fix": "Derive the banner/release candidate label from one release metadata source or update it to RC7; add a consistency test so stale RC labels fail the package build."
+  }
+]

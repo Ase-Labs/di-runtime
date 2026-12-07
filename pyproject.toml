@@ -1,0 +1,23 @@
+# Copyright (c) 2026 Ahmet Ase.
+# Licensed under the MIT License (see LICENSE).
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "digital-individual-runtime"
+version = "0.1.9"
+description = "DI-RUNTIME 0.1.9 - Windows Named-Pipe & Independent Operator Control Closure"
+requires-python = ">=3.10"
+authors = [{name = "Ahmet Ase"}]
+license = {text = "MIT"}
+dependencies = []
+
+[project.scripts]
+di-runtime = "di_runtime.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

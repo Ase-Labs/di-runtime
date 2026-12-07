@@ -1,0 +1,305 @@
+{
+  "runtime": "DI-RUNTIME 0.1.9",
+  "architecture": "DI-PROJECT v0.6.1",
+  "plan": "WORKS-PLAN 1.0",
+  "milestone": "Windows Named-Pipe & Independent Operator Control Closure",
+  "family": "0.1.x - Continuity + Enforced Habitat",
+  "schema_version": 8,
+  "serialization_format": "DI-CANONICAL-JSON-1",
+  "supervisor_protocol": "DI-SUPERVISOR-2",
+  "release_disposition": "READY_FOR_WINDOWS_WORKSTATION_RETEST",
+  "freeze_gate": {
+    "state": "OPEN",
+    "blocking": "The supervisor has never served a request on Windows. Sequence: install RC9 into a fresh protected root, run tools/windows/Test-DiSidSmoke.ps1 (it exits non-zero on anything but ALL_CHECKS_PASSED), then Start-DiSupervisor.ps1 -Production, then Start-DiRuntime.ps1 as DI_Runtime, then Collect-DiEvidence.ps1. Return every JSON.",
+    "note": "0.1.9 adds no capability. RC9 closes the 3 findings of the RC8 preflight; RC8 closed the P0 from the first real Windows run, RC7 the 5 findings of the RC6.1 preflight, RC6 the 2 of RC5, RC5 the 7 of RC4, RC4 the 6 of RC3, RC3 the 12 of RC2, and RC2 the 19 of RC1. 0.1.9 has never been accepted, which is why this is not 0.1.10."
+  },
+  "milestones_in_this_package": [
+    "0.1.0 Immutable Identity + Continuation (inherited, migrated)",
+    "0.1.1 Canonical Ledger + Fenced Writer",
+    "0.1.2 Trusted Supervisor + Protected Persistence",
+    "0.1.3 Runtime Attestation + Ephemeral Runtime Credential",
+    "0.1.4 Effect Broker + Commit-Time Authorization",
+    "0.1.5 Windows Enforced Habitat",
+    "0.1.6 Recovery / Checkpoint / Backup / Fork / Migration Identity",
+    "0.1.7 Autonomy & Peaceful-Coexistence Trust Boundary Hardening",
+    "0.1.8 Runtime Boundary & Windows Enforcement Closure",
+    "0.1.9 Windows Named-Pipe & Independent Operator Control Closure"
+  ],
+  "closed_in_0_1_8": [
+    "Start-DiRuntime.ps1 passed --mode SUPERVISED, which the parser rejected outright",
+    "Start-DiSupervisor.ps1 passed the removed --sddl; both pipes now get their own descriptor and the runtime account is absent from the operator one",
+    "the production starter now sets --require-enforced-habitat",
+    "resource limits bound the trusted supervisor instead of the runtime process",
+    "POSIX limits lowered only the soft ceiling, so the bounded process could raise it back",
+    "no host-wide registry, so two state directories could both claim one continuation",
+    "IMPLEMENTATION_SCOPE.md and WINDOWS_HABITAT.md still claimed 'No Job Objects'",
+    "README stood at 0.1.6, 214 tests and a policy command that no longer exists"
+  ],
+  "coexistence_kernel": [
+    "the operator lane is a separate endpoint, and liveness and emergency control are answered without the store executor",
+    "an emergency barrier stops new protected effects immediately, without a durable write a wedged supervisor could not perform",
+    "a wedged supervisor can still be stopped, and the stop says plainly that it is not clean",
+    "stop, pause, hold and revoke work without the individual's cooperation, and without a lease",
+    "an operator hold survives every subsequent boot and is lifted only by a return to ACTIVE",
+    "the individual acts autonomously inside its delegated envelope with no per-action approval",
+    "capability is not authority: the envelope cannot be widened from inside",
+    "an expansion proposal is the sanctioned alternative to working around a boundary",
+    "protected effects are brokered, journalled and attributable",
+    "a destructive effect retains what it displaces, or is not called reversible",
+    "resource limits are applied by the kernel to the runtime process, and cannot be raised from inside it",
+    "exactly one live embodiment per continuation on a host, held by an OS lock",
+    "authority expansion is explicit, recorded and visible to both sides"
+  ],
+  "verification_status": {
+    "EXECUTED_ON_LINUX": [
+      "the full test suite (531 tests collected, 528 passed, 3 skipped)",
+      "both supervisor lanes over Unix domain sockets",
+      "the eight attacks from the 0.1.6 audit, replayed against this build",
+      "operator control answered within one second while a runtime job was held mid-flight",
+      "the emergency barrier accepted while the executor was wedged, and no protected effect starting after it",
+      "resource limits bound to the runtime pid, with the escape attempted and refused",
+      "launch mode on POSIX: a child bounded between fork and exec",
+      "the activation registry, including a claim released by the kernel after os._exit(9)",
+      "static Win32 discipline: no module but winapi.py loads a Win32 library, and every call it makes declares argtypes and restype",
+      "a wedged supervisor in a real subprocess, forced to stop, observed to exit with code 89 inside a bounded deadline",
+      "an emergency hold surviving os._exit(7) and refusing effects on the next boot",
+      "A12: the runtime lane flooded past its connection cap, with operator ping, status and barrier all answered inside one second",
+      "the shared pipe-close reaper against an injected fake: fixed thread count over 200 closes, and a handle never closed by any thread but the one that flushed it",
+      "the Windows PowerShell scripts parsed, and the evidence collector's decision logic executed, under PowerShell 7.4.6 on Linux",
+      "a production BOOT refused four separate ways: assignment failed, kernel unconfirmed, kernel verification unavailable, bound pid not the connecting pid, supervisor inside the job -- and allowed when all four hold",
+      "the active runtime pid tracked explicitly: a later boot with a lower pid, an exited process, a self-stop, and a stale clear from a previous embodiment",
+      "2000 pipe-instance creations leaving no outstanding security descriptors, including the failure path and four concurrent creators",
+      "the acceptance harness constructing every attack it reports on, over Unix sockets, with its own conditions mutation-tested to prove it reports INCONCLUSIVE rather than PASS when they are absent",
+      "the package digest moving for a changed byte, an added file, a REMOVED module and a renamed file; and not moving for compiled caches",
+      "a modified installation failing release-manifest verification, and an absent manifest reporting UNVERIFIABLE rather than VERIFIED",
+      "one interpreter importing two different di_runtime packages and reporting two different versions -- the premise of RC3-P0-02, executed",
+      "the provenance CLI answering with no state directory, no lease and no store",
+      "the full chain from a verified source tree to a self-verifying installation: plan, build, install non-editably into a real virtual environment, compare the installed package byte for byte against the reviewed source, attest, and have the installation verify its own code identity",
+      "a fake di_runtime package winning over a correctly installed one -- from the working directory and from PYTHONPATH -- and losing to both when the interpreter is started with -I; the premise of A18/A19 executed rather than assumed",
+      "an installation transformed after attestation reporting FAILED for a changed file, an added file and a removed module, and no attestation being written at all when the installed package does not match the reviewed source",
+      "a source tree whose MANIFEST.sha256 no longer matches it being refused at the plan step, with the mismatched files named and no plan left on disk",
+      "the interpreter identity reported as the path as invoked rather than as resolved: a venv's bin/python is a symlink to the base interpreter, and running that does not activate the environment",
+      "the acceptance install chain -- plan, install, attest, verify -- run once per CPython installed on the build machine (3.10, 3.11, 3.12 and 3.13), each into a virtual environment that interpreter created, with the wheel that ships in the release and no build backend in the target environment",
+      "the premise of that: a fresh venv made by CPython 3.12 or newer really does contain no setuptools, executed rather than cited",
+      "the acceptance harness's own fail-closed discipline: only LifecycleBarrierError with nothing written counts as the emergency barrier refusing a protected effect, asserted against nine other exception classes and against an effect that ran",
+      "a mutation of the harness that restores RC6's broken call signature, required to make the check report FAIL rather than the PASS it produced for four candidates",
+      "the A11-STOP-W controller proved not to be the process the disposable supervisor bounds: active_runtime_pid equals the disposable peer and not the controller, and the controller's own resource limits are recorded in the evidence and unchanged by the stop",
+      "the full A11-DURABLE-W sequence: operator HOLD through the operator lane, the durable record on disk, SIGKILL of that supervisor, a fresh supervisor and a fresh peer, and a protected effect refused with LifecycleBarrierError",
+      "that ctypes caches a foreign function on the library OBJECT, so a second ctypes.CDLL(...) of the same library has argtypes None -- the premise of W019-RC7-P0-01, executed against real ctypes rather than argued",
+      "that _declare() returns the same libraries it declared, and that every Win32 function the module calls has both argtypes and restype declared somewhere -- checked with substituted libraries, because the real ones do not exist on this platform",
+      "that a Win32 provenance lookup which raises is recorded as an unavailable field naming the exception class, and that ResourceLimiter.describe() completes anyway",
+      "the production gate's fourth invariant refusing every answer that is not exactly False -- True, None, a falsey 0, a structured unavailable dict, and a probe that raises -- with no credential surviving the refusal, and the gate reading the answer once rather than twice"
+    ],
+    "IMPLEMENTED_UNVERIFIED_WINDOWS": [
+      "named pipe transport for both lanes, now entirely through the typed winapi layer",
+      "overlapped, cancellable ConnectNamedPipe with a real timeout",
+      "deadline-based client connect with ERROR_PIPE_BUSY -> WaitNamedPipe -> retry",
+      "GetNamedPipeClientProcessId peer identification",
+      "AuthzAccessCheck measurement of the runtime account's effective access",
+      "Job Object creation, AssignProcessToJobObject by pid, IsProcessInJob verification",
+      "CREATE_SUSPENDED launch, job assignment, then ResumeThread",
+      "GetTickCount64 through the typed prototype",
+      "Setup-DiHabitat.ps1 ACL application and privilege refusal checks",
+      "msvcrt.locking for the activation registry",
+      "the shared pipe-close reaper's Win32 calls: CancelSynchronousIo against the reaper thread, and FlushFileBuffers/DisconnectNamedPipe ordering on a real pipe",
+      "the suspended-launch kill path when job assignment cannot be confirmed",
+      "is_invalid_handle against a real INVALID_HANDLE_VALUE returned through restype c_void_p",
+      "QueryFullProcessImageNameW and the token walk behind process_owner, used for live-process provenance",
+      "GetExitCodeProcess liveness for the active runtime pid",
+      "A11-W, A11-STOP-W, A11-DURABLE-W, A12-W and A13-W: the acceptance harness over real named pipes. The harness itself is executed on Linux over Unix sockets; that establishes that it constructs its conditions and nothing whatsoever about Windows.",
+      "Install-DiRelease.ps1: the plan/install/attest/verify chain as it runs on Windows -- venv creation with the base interpreter, non-editable install, inheritance removal and the ReadAndExecute ACL for the runtime account. The chain itself is executed on Linux against a real venv; the ACL half is not.",
+      "P16/P17: write, delete, rename, ACL-change and take-ownership attempts against the package root, as the runtime account",
+      "P19: the live named-pipe peer resolving to the attested interpreter when launched as -m di_runtime.cli",
+      "A22: whether the runtime account can modify the base interpreter or standard library that the protected virtual environment still loads from outside its own root. An ACL question about a path outside InstallRoot, answerable only on Windows.",
+      "P18: that the runtime and supervisor launchers actually start an isolated interpreter on the workstation, and that the package each one imports lies inside InstallRoot. The isolation itself is executed on Linux; that these scripts achieve it under PowerShell on Windows is not."
+    ],
+    "note": "Nothing in IMPLEMENTED_UNVERIFIED_WINDOWS has been executed on Windows. EXECUTED_ON_WINDOWS_11 is new in RC9 and lists what a real workstation has now established -- W019-RC7-P0-01 is closed against that evidence rather than against a Linux argument. The supervisor has still never served a request there, no runtime has booted under a Windows job object, and no named pipe has carried a frame. Nothing in IMPLEMENTED_UNVERIFIED_WINDOWS has been executed on Windows. It was written against the documented Win32 API on Linux. The 0.1.8 workstation run is why this list is treated as unproven rather than probably-fine: it contained a defect no amount of Linux testing could surface, in code that read correctly throughout. Each candidate since has reinforced that. RC2's P0-1 was the same class of handle defect, introduced while fixing W018-13, and passed all 320 tests of RC1. RC3's P0-01 was a comparison that could not succeed on any machine, and the harness written to catch that class of defect had covered it with a string-presence assertion. RC4's finding is the same lesson one level down: every executable hash RC3 recorded was correct, and none of them said which DI-RUNTIME code had been imported.",
+    "SEPARATELY_EXECUTED_NOT_PYTEST": [
+      "Test-CollectorLogic.ps1 under PowerShell 7.4.6 on Linux: 102 assertions, all passing. Covers the collector's verdict logic only -- release identity, denial classification, timing aggregation, package containment, isolation, installed code identity, the P17 refusal classifier, the harness-provenance comparison, overall verdict, and parity with the shipped scripts. It observes no Windows behaviour.",
+      "The three PowerShell tests in tests/security/test_windows_scripts.py skip when .NET cannot start in the build container. A skip is not a pass; this is why the standalone run is recorded separately."
+    ],
+    "EXECUTED_ON_WINDOWS_11": [
+      "the Win32 SID token walk, on Windows 11 26200 and Python 3.13.13, through the attested interpreter of a protected installation, isolated: current_user_sid, process_sid for this process, process_owner for this process and for a child, a string->PSID->string round trip with LocalFree, and ResourceLimiter.prepare() -- the call RC7 died inside. 6 PASS, 0 FAIL, 0 INCONCLUSIVE, ALL_CHECKS_PASSED. Recorded in evidence/WINDOWS_SID_SMOKE_RC8.json.",
+      "the whole install chain on that machine: archive hash, 140 manifest entries, wheel install with no build backend present, installed digest MATCH, code identity VERIFIED from the installation's own manifest, and the ACL granting DI_Runtime ReadAndExecute only."
+    ]
+  },
+  "explicitly_not_implemented": [
+    "LLM or any cognitive provider",
+    "decision arbitration, prediction records, concerns, commitments",
+    "learning, experience, causal attribution, living memory",
+    "resource economy and reservations",
+    "self-change, morphology, tool genesis",
+    "persistent helpers and multiple individuals",
+    "process execution, network and device effect families",
+    "cross-host continuation activation (the registry is per host and says so)"
+  ],
+  "closed_in_0_1_9": [
+    "W018-01 Setup-DiHabitat passed a 78-character New-LocalUser description; the limit is 48, so no fresh habitat could be created",
+    "W018-02 the setup script announced itself as 0.1.7 inside a 0.1.8 package",
+    "W018-03 setup prescribed py -3.11 on a package supporting any CPython >= 3.10",
+    "W018-04 three different test counts across one release",
+    "W018-11/12 neither lane presented an available listener instance",
+    "W018-13 the named-pipe transport called kernel32 directly, untyped; a 64-bit HANDLE truncates",
+    "W018-14 one executor thread meant a running runtime job blocked operator control",
+    "W018-15 the A8 regression pinged the operator only after boot returned",
+    "W018-16 an accept loop returned silently on error and removed a lane for the process lifetime",
+    "W018-17 connect ignored its timeout and never handled ERROR_PIPE_BUSY",
+    "W018-18 accept ignored its timeout and blocked in ConnectNamedPipe",
+    "W018-19 close flushed unboundedly, so a client that stopped reading pinned a pipe instance",
+    "W018-20 the evidence collector probed hardcoded pipe names, not the hashed ones",
+    "W018-21 negative checks counted any failure as proof of denial",
+    "W018-22 the delete probe used -LiteralPath with a wildcard and could not match anything",
+    "W018-23 job membership was tested with a NULL job handle, which proves only 'in some job'",
+    "W018-24 launch mode claimed a suspended Windows launch it did not implement"
+  ],
+  "found_while_closing_0_1_8": [
+    "A float in the immediate operator status broke canonical encoding; CanonicalizationError is a ValueError, not a DIRuntimeError, so the connection thread died mid-answer on the control channel. Now integer milliseconds, with the unit asserted by test, and the connection thread catches broadly.",
+    "timebase called GetTickCount64 untyped. Its ULONGLONG result truncates to 32 signed bits and wraps after 24.85 days, which would give one boot two different boot ids and defeat the monotonic deadline comparison writer fencing depends on. Found by the new Win32 discipline test."
+  ],
+  "release_candidate": "0.1.9 RC9",
+  "closed_in_0_1_9_rc2": [
+    "P0-1 INVALID_HANDLE_VALUE compared against -1; through restype c_void_p it arrives as 18446744073709551615, so every failed pipe creation read as success. is_invalid_handle() now covers all three forms.",
+    "P0-2 the Windows suspended launch resumed a child it could not confirm was in the job; it now kills the child rather than resuming it unbounded.",
+    "P0-3 operator status returned the resource report cached before any runtime connected, so a correctly bound runtime read as 'nothing bound'. It is live now.",
+    "P0-4 STOP_SUPERVISOR set a flag a wedged executor would never read again. A forced stop now closes both lanes, waits a bounded grace period and ends the process with exit code 89; a subprocess test proves the process actually ends.",
+    "P0-5 the emergency hold was in memory only, so wedge -> HOLD -> crash -> restart lost it. It is written atomically to state/protected/emergency_control.json and consulted before the writer lease at boot.",
+    "P0-6 the collector timed operator control with the executor idle. A11-W now puts real work on the runtime lane and only counts a timing when the supervisor's own answer shows a job was in flight; no job in flight is INCONCLUSIVE.",
+    "P0-7 the collector read the habitat report by shelling out to 'habitat verify', which opens a second embodiment and is refused by the activation claim. It comes from operator inspect now.",
+    "P0-8 group membership was read via Get-LocalGroupMember -Group 'Administrators'. That name is localised, so on a German Windows the call failed, the list came back empty and the check passed without asking. Resolved by the well-known SID S-1-5-32-544 in both the setup script and the collector.",
+    "P1 LocalFree, not CloseHandle, for security descriptors.",
+    "P1 the per-connection FlushFileBuffers helper thread is replaced by one shared bounded reaper. The RC1 version leaked a thread per close and let the caller close a handle a still-running helper held, which on Windows can flush whatever inherits the recycled handle value.",
+    "P1 a hard concurrent-connection cap per lane, with operator capacity reserved structurally: separate budgets on separate endpoints, not shares of one pool.",
+    "P1 the collector compares the probe account's whoami and SID strictly, refuses an elevated probe, and captures whoami /groups and /priv.",
+    "P1 the collector requires the release it belongs to, and hashes di-runtime and python.",
+    "P1 Start-DiRuntime.ps1 resolves, hashes and reports the runtime executable, warns when it lives under a user profile and can refuse outright (W018-25).",
+    "P2 test counts reconciled across README, VERSION.json, BUILD_REPORT.md and NEXT_CHAT_HANDOFF.md, and now enforced by scanning every count claim rather than one sentence per file.",
+    "P2 the build report no longer calls the untyped HANDLE the complete cause of the 0.1.8 failure; it is a sufficient explanation, with the two other defects that would produce the same codes named."
+  ],
+  "found_while_closing_rc1": [
+    "A second float on the operator's control channel: the forced-stop answer carried grace_seconds as 5.0, so every STOP_SUPERVISOR failed to encode and the operator received an error instead of the stop. The RC1 canonical test covered ping, status and barrier RELEASE -- three of the four immediate answers -- and omitted the fourth. The grace period is declared in integer milliseconds now, and the covered set is checked against Op.IMMEDIATE so a new control answer cannot ship untested.",
+    "The evidence collector's A11-W deadline check used Measure-Object -Property over hashtables, which returns $null; $null -le 1000 is TRUE in PowerShell, so the check would have reported PASS on any machine having measured nothing. Found by executing the new PowerShell harness, not by reading the script.",
+    "Setup-DiHabitat.ps1 still resolved the Administrators group by its localised display name after the collector had been fixed. Found by the same harness, which scans both scripts."
+  ],
+  "disposition_note": "READY_FOR_WINDOWS_WORKSTATION_RETEST means the P0 findings of every preflight audit so far are closed and the package is worth installing on the workstation. It does NOT mean WINDOWS_VERIFIED and it does NOT mean READY_FOR_V0.2. Those words belong to evidence that has been produced on Windows and reviewed.",
+  "closed_in_0_1_9_rc3": [
+    "RC2-P0-01 the collector compared runtime_version ('DI-RUNTIME 0.1.9') against the bare '0.1.9', so the release-identity check was False on every machine and a correct workstation run could never reach ALL_CHECKS_PASSED. The comparison is now a function tested against the CLI's real output; the RC2 harness had 'covered' it with a string-presence assertion.",
+    "RC2-P0-02 A11-W generated load with background 'di-runtime verify'/'status', which in supervised mode are complete short embodiments that BOOT first, so they contended with the activation boundary instead of occupying the executor. The attack moved into tools/windows/di_acceptance_harness.py, which injects a genuinely blocking handler and reports INCONCLUSIVE unless the job is demonstrably held.",
+    "RC2-P0-03 A12-W passed on refused_over_cap.operator == 0 without opening a single extra connection. The harness now floods past the cap and reports INCONCLUSIVE if the cap was never reached.",
+    "RC2-P0-04 production BOOT accepted 'the assignment returned success' as enforcement and never consulted the kernel verification it had already computed. It now requires assignment, kernel confirmation, the bound pid matching the kernel peer pid, and the supervisor being outside the job -- with unknown counting as refusal. The gate had no tests at all before RC3.",
+    "RC2-P0-05 the active runtime was inferred as max(bound pid) and nothing was ever removed from that set, so the evidence could certify an exited process. It is now set explicitly on a successful BOOT binding, cleared on SELF_STOP and on a refused boot, and reported as None when the recorded pid is not alive.",
+    "RC2-P0-06 provenance hashed whatever di-runtime resolved to in the elevated collector session. It is now resolved by the supervisor from the live runtime and supervisor pids -- path, SHA-256 and owner SID -- with the launcher's record kept as corroboration only.",
+    "RC2-P0-07 one LocalAlloc security descriptor was retained per pipe instance until shutdown, so runtime-controlled connection churn grew the trusted supervisor's memory without bound. The descriptor is freed inside create_pipe_instance on every path and the function no longer returns a pointer it has released.",
+    "RC2-P1-01 the Windows collector timed HOLD but never showed it biting. The harness now attempts a protected effect while the barrier is in force and requires a refusal with no file on disk.",
+    "RC2-P1-02 the live embodiment's owner was never compared with the runtime account, so correct ACL refusals for the probe account said nothing about who was actually running. The collector now compares the owner SID of the active runtime pid.",
+    "RC2-P1-03 forced stop, hold-crash-restart and the connection flood were not executed by the shipped acceptance path on Windows. All four now run from the harness, which reports INCONCLUSIVE when a condition was not constructed.",
+    "RC2-P2-01 the build report and the handoff disagreed about W018-25. One disposition now: implementation support exists, closure pending evidence bound to the live runtime executable.",
+    "RC2-P2-02 '376 tests, all passing' blurred pytest passes, pytest skips and a separately executed PowerShell harness. Reported now as collected / passed / skipped, with the PowerShell assertion count stated separately."
+  ],
+  "found_while_closing_rc2": [
+    "The production gate had no tests whatsoever. Grepping the RC2 package's tests/ for require_enforced_habitat returns nothing, which is the complete explanation for RC2-P0-04: the single switch separating a production supervisor from a development one was never exercised in either direction.",
+    "Mutation-testing the new acceptance harness found two defects in the harness itself. Naming the running operation was not enough to establish a held job -- with the blocking handler replaced by one that returned immediately, A11-W still reported PASS because an ordinary SNAPSHOT caught in flight has the same name. And with the connection cap raised out of reach, the flood exhausted the process's file descriptors and the attack aborted rather than concluding. Both now report INCONCLUSIVE.",
+    "create_pipe_instance returned the security descriptor pointer to its caller after freeing it, which would have invited a use-after-free in exactly the code being corrected. It now returns descriptor_released instead."
+  ],
+  "closed_in_0_1_9_rc4": [
+    "RC3-P0-01 the provenance comparison could not succeed on a normal installation: di-runtime.exe is a console-script shim whose CHILD python.exe opens the named pipe, so the launcher hash and the live-process hash were different binaries by design and RC3 recorded the inevitable mismatch as INCONCLUSIVE. The acceptance path now launches <absolute python.exe> -m di_runtime.cli for both runtime and supervisor, so the process that opens the pipe is the process that was launched.",
+    "RC3-P0-02 hashing the interpreter does not attest the DI-RUNTIME code it imported. Demonstrated on the build machine: the same python imported a 0.1.6 package from a stale directory while every executable hash was correct. security/provenance.py now reports the imported package root, a digest over every shipped .py, whether the installation is editable, and whether the release manifest verifies; the CLI and the supervisor both expose it.",
+    "RC3-P0-03 the habitat hardened state, workspace and scratch but not the installation, and prescribed 'pip install -e .' -- so whether the individual could rewrite the code the trusted supervisor executes depended on an inherited directory ACL. Install-DiRelease.ps1 builds a wheel from a verified tree, installs it non-editably into a root outside the habitat, and grants DI_Runtime ReadAndExecute only. Probes P16 and P17 attempt write, delete, rename, ACL change and ownership as that account.",
+    "RC3-P1-01 Start-DiSupervisor.ps1 still resolved a bare 'di-runtime' from the supervisor account PATH. The most trusted process in the architecture now uses the same pinned interpreter and attested installation as the runtime.",
+    "RC3-P1-02 the setup script prescribed an editable install for the release path. Development and acceptance instructions are separated; the editable install remains under a labelled development heading and is stated not to be release evidence.",
+    "RC3-P2-01 TEST_RESULTS.json said all_passed:true while three tests were skipped. Schema di.test_results/2 reports collected, passed, skipped, failures and errors separately, with no_failures to gate on and all_passed true only when nothing was skipped."
+  ],
+  "found_while_closing_rc3": [
+    "verify_release_manifest raised FileNotFoundError when handed a path that did not exist, instead of reporting UNVERIFIABLE. The evidence collector calls it with whatever path an operator supplies, so that would have aborted the collection rather than recording that the manifest was absent -- which is itself the finding.",
+    "The P19 check names were built by string interpolation, so they could not be grepped for in the script, in the evidence, or by the test meant to verify the script covers them. Written out literally now."
+  ],
+  "closed_in_0_1_9_rc5": [
+    "RC4-P0-01 a real non-editable installation could never satisfy the release-manifest check: MANIFEST.sha256 lists source-tree paths and a wheel lands in site-packages, so a CORRECT installation reported UNVERIFIABLE and the collector read that as INCONCLUSIVE. The installation now carries installed-package-manifest.json, written at install time over the layout that actually exists; provenance.code_identity() reports VERIFIED / FAILED / UNATTESTED from whichever manifest applies, with FAILED always winning over VERIFIED, and it is never satisfied by absence.",
+    "RC4-P0-02 the attested interpreter could still execute a different di_runtime, because the launch was not isolated -- and the launcher set the working directory to the habitat, the one place the individual is expected to write. Both launchers now run <pinned python> -I -m di_runtime.cli, refuse to start when the interpreter reports it is not isolated, and refuse when the imported package root lies outside InstallRoot. provenance reports sys.flags.isolated, PYTHONPATH, the sys.path head and the working directory; the collector records the package root of both live processes. Executed as A18 and A19.",
+    "RC4-P0-03 the installer verified the source manifest and then trusted the build: no pre-build expected digest, no equality check, so installed bytes were never tied to reviewed bytes. tools/install_release.py computes the expected package digest from the verified source BEFORE the build and refuses to attest an installation that does not reproduce it, naming every changed, missing and added file; both digests go into installation.json. Executed as A20.",
+    "RC4-P1-01 the collector ran the acceptance harness with a bare 'python' and the harness prepended its own source tree unconditionally, so the Windows attack evidence could describe a different package than the release being accepted. The collector now runs it as <attested interpreter> -I, the harness prepends the source tree only when no usable di_runtime is importable, and it records its own package root, digest, interpreter and code identity in di.attack_evidence/2.",
+    "RC4-P1-02 a venv protects its own tree and still loads from a base interpreter and standard library outside InstallRoot. base_prefix is recorded, and the collector now probes it: A22 attempts write, delete and rename against the base prefix and the stdlib root as the runtime account. It is a Windows-only question and is listed as NOT REPLAYED, not as closed by argument.",
+    "RC4-P1-03 the wheel was built with default PEP 517 build isolation, so the accepted artifact could depend on resolving setuptools from a network index at install time. The install is now --no-deps --no-index --no-cache-dir --no-build-isolation, stale build/ and dist/ trees are removed first, and the build backend identity is recorded in installation.json.",
+    "RC4-P2-01 BUILD_REPORT claimed 'the release manifest verified from inside the running installation -- executed', which described the source-tree case and not the deployed one. The claim is split: what is executed is the INSTALLED manifest inside a real non-editable installation, and the source manifest is stated to be legitimately unverifiable there."
+  ],
+  "found_while_closing_rc4": [
+    "P0. The package digest hashed .py and nothing else, and CPython's loader prefers an extension module to a source file of the same name -- so an .so dropped beside an untouched .py became the code that ran and moved no hash. Reproduced against a real attested installation: verify printed VERIFIED and exit 0. Nothing filters by suffix now; a file inside the package root is part of the package.",
+    "P0. Path.rglob does not descend into a symlinked directory, so an injected subpackage inside the package root was importable and appeared in no listing. Symlinks are refused rather than followed, and a refused symlink still contributes a line to the digest so planting one changes it.",
+    "P0. verify_release_manifest returned VERIFIED having checked zero files: truncate MANIFEST.sha256 to its comment header and the loop iterates zero times. plan then printed 'source manifest verified: 0 files' and exit 0. That is the failure the module's own docstring says it prevents.",
+    "P0. verify_release_manifest never detected ADDED files, so a new module passed the source gate with the manifest bit-for-bit unmodified -- and plan then recorded the addition in the expected digest, so the comparison built to catch RC4-P0-03 confirmed it. build_package.py had this check on the ZIP and verify_installed_manifest had it on the installation; the first step of the chain did not.",
+    "P1. Install-DiRelease.ps1 applied the protective ACL AFTER computing and writing the attestation, and nothing re-hashed afterwards. Anything written during that window was inside the protected installation and covered by no hash. The ACL is applied before anything is hashed now.",
+    "P1. A12W_operator_capacity_is_reserved read refused_over_cap.operator from a snapshot taken before any operator connection had been attempted -- provably 0 on every run, so the check could not fail. Verbatim the defect the harness was written to replace.",
+    "P1. P17_runtime_cannot_rewrite_the_supervisor_code passed on 'no write succeeded', which is not 'every write was refused': a probe that threw ArgumentException also did not succeed. The same five results were already classified correctly by Test-Denied a few lines above, and this check bypassed it.",
+    "P1. standing_attacks_use_the_attested_interpreter was emitted as PASS before the harness ran and never revised -- an intention, not an observation. It is now decided from the harness's own recorded provenance, including the fallback to a source checkout when the attested package will not import.",
+    "P1. The collector shelled out to a bare di-runtime from the elevated session's PATH. Install-DiRelease.ps1 never puts the installation's Scripts directory on PATH, so on a machine installed as documented seven checks go INCONCLUSIVE and ALL_CHECKS_PASSED is unreachable; and a development install on PATH would answer for a different installation. The CLI now runs through the attested interpreter, isolated.",
+    "P1. The path-containment fix was applied to the collector and not to the two launchers, which are the actual refusal point -- and the assertion written to prevent its return scanned only the collector, the one file that never had it. The launchers also derived an install root of C:\\ for a non-venv interpreter, and Start-DiRuntime treated a missing installation.json as acceptable under -RequireProtectedInstall.",
+    "P1. run_tests.py reported a missing suite directory as MISSING with no error count, so no_failures stayed true -- and no_failures is what build_package.py gates the release on. An extraction with no tests at all printed 'the package verifies from its own extraction'.",
+    "install_release.py plan correctly refuses a source tree whose MANIFEST.sha256 no longer matches it, and nothing tested that refusal; it surfaced as seven CalledProcessError errors in tests about something else. Now standing, as A23-UNREVIEWED-SOURCE.",
+    "test_a_removed_leaf_module_is_reported_as_missing picked one module that might be a leaf and skipped if it was not. It skipped, so the missing-file path was never exercised. It now searches for a genuine leaf and fails if the package has none.",
+    "The RC4 attack replay registered A18-A21 as a single entry, so one row of the build report stood for four attacks and the id could not be parsed back out of the table. Each attack now has its own entry and its own test class.",
+    "Closing RC4-P1-01 in the harness's own imports left every child process it spawns still prepending the source tree and still running non-isolated -- the same finding one process down, in the two attacks that spawn a real subprocess.",
+    "cmd_verify gated on code_identity alone, and code_identity is VERIFIED when EITHER manifest verifies -- so a development checkout with a good MANIFEST.sha256 passed the acceptance verification step. It now requires the installed manifest specifically, refuses an editable installation, and can be bound to the plan and the install root.",
+    "A11W_barrier_can_be_lifted used `not released.get('in_force')`, which is True for a renamed or missing field as well as for a lifted barrier. Fails closed now.",
+    "build_package.py had no way to regenerate MANIFEST.sha256 without building a ZIP, which pushed a second copy of the manifest rules into a test. --manifest-only exposes the existing generator instead."
+  ],
+  "closed_in_0_1_9_rc6": [
+    "RC5-P0-01 the acceptance installer built the package inside the freshly created runtime virtual environment (pip install --no-build-isolation <SourceRoot>). Since CPython 3.12 ensurepip seeds a venv with pip and nothing else, so on 3.12 and 3.13 the install ended at BackendUnavailable: Cannot import 'setuptools.build_meta'. Reproduced on 3.13 by the auditor and again here before anything was changed. The release now carries a wheel built once on the engineering machine, its SHA-256 is one of the lines in MANIFEST.sha256, and the workstation installs that artifact with --no-deps --no-index --no-cache-dir --no-compile. No build backend is required in the environment that runs the release, and none is present.",
+    "RC5-P1-01 the skip guard asked sys.executable whether setuptools was importable and then built with a different interpreter -- the freshly created venv. On 3.11 that happened to work because 3.11 still seeds setuptools into every venv, so the property was only ever exercised where it could not fail. tests/security/test_bootstrap_matrix.py now runs the whole chain once per CPython on the machine and fails rather than skips when only one minor version is present. Standing as A24-BOOTSTRAP."
+  ],
+  "found_while_closing_rc5": [
+    "Importable is not usable: /usr/bin/python3.10 imported setuptools.build_meta and then failed the build with AttributeError: install_layout, a distribution-patched setuptools whose install_lib asks install for an option upstream distutils does not have. The builder probe now BUILDS a real wheel from a throwaway package instead of importing a module, and falls back to a virtual environment's own seeded backend when the system one is unusable.",
+    "RC5 declared wheel.name and wheel.sha256 in installation.json and left them empty, because the installer had stopped building an explicit wheel at all. A recorded field nobody fills is a claim nobody checks. Both are now read from the release and verified before the install.",
+    "The installed-identity tests copied the working tree including its wheelhouse, so a wheel built before an edit to src/ would have been installed against a newer manifest. The copy now builds its own wheel; the failure would have been loud (attest compares digests) but it would have been the wrong failure."
+  ],
+  "closed_in_0_1_9_rc7": [
+    "RC6-P0-01 A11-DURABLE-W accepted ANY exception as proof that the emergency barrier had refused a protected effect, and the call it made passed keyword arguments to DigitalIndividualRuntime.execute_effect, which takes one EffectRequest. It raised TypeError before enforcement was reached and the check reported PASS with refused_with=TypeError. Reproduced. denial_verdict() now passes only on LifecycleBarrierError with nothing written; an effect that ran is FAIL and dominates; any other exception is FAIL and is named; nothing raised and nothing written is FAIL.",
+    "RC6-P0-02 A11-STOP-W had the harness process itself connect and BOOT, so the disposable supervisor bounded the evidence controller into its own job. Measured before the fix: one run lowered the controller's HARD limits from unlimited address space to 2 GiB, from 4096 open files to 1024, and from 32059 processes to 32 -- permanently. On Windows JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE makes a successful stop terminate the recorder. There are now three processes: the controller uses the operator lane only and never boots, a disposable peer boots and is what the supervisor bounds, and the check passes only when active_runtime_pid equals the peer and not the controller.",
+    "RC6-P1-01 A11-W's effect-refusal check accepted any exception too. It happened to be raising LifecycleBarrierError every time it ran, so nothing was wrong today -- but the acceptance condition was broader than the security claim. It uses the same decision table now.",
+    "RC6-P1-02 A11-DURABLE-W wrote the emergency journal directly, hard-exited a runtime child and reopened the store in-process, while being named for an end-to-end operator-control scenario and used as the release gate for one. It now drives HOLD through the operator lane on a live disposable supervisor, SIGKILLs that supervisor, starts a fresh supervisor and a fresh peer, and requires LifecycleBarrierError from a protected effect attempted through the supervisor lane.",
+    "RC6-P2-01 the harness printed an RC5 banner while writing RC6 into its own evidence file. RELEASE_CANDIDATE and RELEASE_LABEL now live in di_runtime/__init__.py -- inside the package digest, and readable from the protected installation where VERSION.json is not installed. A test fails the build if any shipped tool emits a candidate label from a literal, or if VERSION.json and the package disagree."
+  ],
+  "found_while_closing_rc6": [
+    "child_prelude() decided whether the harness's child processes need the source tree on sys.path from whether THIS process could import di_runtime. Those differ the moment anything has put the source tree on the parent's path: under the test runner the parent imports fine, concludes 'installed', prepends nothing, and every -I child then fails to import at all, because -I does not inherit sys.path. The attacks that depend on those children reported INCONCLUSIVE and the reason looked like an unrelated startup failure. It now asks an isolated child directly.",
+    "The first version of that child probe checked whether the child could import di_runtime -- and on this machine an -I child imports a stale 0.1.6 package from an old verification directory. Importable is not identity. The probe now requires the child's di_runtime.RELEASE_LABEL to equal this build's, which a stale installation cannot satisfy."
+  ],
+  "observed_on_windows_11": {
+    "note": "The first real workstation run of this milestone, on Windows 11 26200, Python 3.13.13, an account and machine none of this had run on. Recorded because it is the only evidence in this package that was not produced on the build machine.",
+    "confirmed": [
+      "the published ZIP SHA-256 matched, and all 137 MANIFEST.sha256 entries verified",
+      "Setup-DiHabitat.ps1 created the layout, resolved the runtime account by SID and applied the habitat ACLs",
+      "Install-DiRelease.ps1 installed the wheel that ships in the release into a fresh 3.13 venv with NO build backend present -- RC6's correction, on the Python it was written for",
+      "the installed package digest equalled the digest computed from the reviewed source: 4fcb11f7ad8791046cad6e87dbfab1fdaf4107a98d573f290c16953bde7fccfe MATCH",
+      "code identity VERIFIED from the installation's own manifest, isolated",
+      "the installation ACL: SYSTEM Full, Administrators Full, DI_Runtime ReadAndExecute only, inheritance removed",
+      "genesis completed and reopened correctly, refusing a second genesis",
+      "the supervisor preflight reported isolated True with the package root inside the installation, and built both pipe SDDLs with the runtime account absent from the operator lane",
+      "43 compiled cache files appeared in the installation despite --no-compile, written by the elevated administrator's own provenance calls -- the limit BUILD_REPORT.md section 7 describes, observed rather than predicted"
+    ],
+    "failed": [
+      "W019-RC7-P0-01: the production supervisor died in SupervisorServer.serve_forever -> ResourceLimiter.prepare -> describe -> process_provenance -> process_owner -> process_sid -> _sid_string_from_token -> ConvertSidToStringSidW with ctypes.ArgumentError: argument 1: OverflowError: int too long to convert, before either named pipe existed"
+    ],
+    "still_unexecuted": [
+      "the supervisor has never served a request on Windows",
+      "no runtime has booted under a Windows job object",
+      "no named pipe has carried a frame on Windows",
+      "every A*-W attack, and P16/P17/A22"
+    ]
+  },
+  "closed_in_0_1_9_rc8": [
+    "W019-RC7-P0-01, half one: the SID crossed the FFI boundary as a Python integer. ctypes.cast(buffer, POINTER(c_void_p))[0] yields an int. TOKEN_USER and SID_AND_ATTRIBUTES are now declared ctypes structures, the value is wrapped in c_void_p() before the call, and LocalFree is handed a c_void_p cast rather than the LPWSTR instance -- which was a second type error immediately behind the first.",
+    "W019-RC7-P0-01, half two and the real defect: _declare() built its libraries with ctypes.WinDLL(...), which returns a NEW object every call, declared every prototype onto those objects, and then returned freshly built undeclared ones on every subsequent call. The module whose entire purpose is declaring prototypes was running undeclared from its second call onwards -- W018-13 inside the file written to prevent W018-13. The declared libraries are now kept and returned.",
+    "The same crash killed the trusted process before either named pipe existed. An operator whose supervisor will not start has no control lane at all. Every Win32-derived field in ResourceLimiter.describe() now degrades to a recorded failure naming the exception class; container_ready and preparation_errors, which the production gate refuses on, are untouched.",
+    "tools/windows/Test-DiSidSmoke.ps1 runs the token walk on its own through the attested interpreter, isolated, and refuses before the supervisor is started: current_user_sid, process_sid, process_owner for self and a child, a string->PSID->string round trip with LocalFree, and ResourceLimiter.prepare()."
+  ],
+  "found_while_closing_rc7": [
+    "The new declaration test asks a broader question than the finding did -- does every Win32 function this module calls have a prototype -- and immediately named three declared inside their calling function rather than in _declare(): CreateToolhelp32Snapshot, Thread32First, Thread32Next. Correct by accident before, correct by construction now. A companion test requires restype wherever argtypes is set, since restype is the half that truncates a returned HANDLE.",
+    "Setup-DiHabitat.ps1's next-steps text still told the operator that Install-DiRelease builds a wheel, which stopped being true in RC6. Seen in the workstation transcript, where the operator read it."
+  ],
+  "closed_in_0_1_9_rc9": [
+    "RC8-P0-01 the production gate's fourth invariant read `supervisor_in_job() is True`, so it refused only what was positively known to be inside the individual's job object. None -- the value returned when the Win32 verification cannot be performed -- issued a credential. Reproduced with the other three invariants satisfied: booted True, credential issued. The gate now reads the answer once and requires exactly False; True keeps its original message, and None, a structured unavailable dict, a falsey 0 and a probe that raises all refuse and say which they were. Of the four questions this is the one about the TRUSTED side being constrained by the individual's budget, which makes it the worst of the four to fail open.",
+    "RC8-P1-01 Test-DiSidSmoke.ps1 described seven checks and recorded six. The help block now names the six and states plainly that the DI_Runtime-owned child SID and the listener check belong to Collect-DiEvidence.ps1, which performs both. A test counts the checks the script registers and fails if that number and the documented one disagree.",
+    "RC8-P1-02 the smoke gate threw only on FAIL, so INCOMPLETE_EVIDENCE exited 0 -- an operator reading the exit status would have carried on with incomplete SID evidence. It now exits non-zero unless the overall verdict is ALL_CHECKS_PASSED, with different messages for broken and for incomplete."
+  ],
+  "found_while_closing_rc8": [
+    "The first version of the read-once regression counted calls to supervisor_in_job() through a whole boot, and failed: describe() legitimately asks as well, for the evidence field. Counting calls measured the wrong thing. The property belongs to _enforcement_refusal and is asserted there."
+  ]
+}

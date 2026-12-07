@@ -1,0 +1,65 @@
+[
+  {
+    "id": "RC4-P0-01",
+    "severity": "P0",
+    "area": "Installed release identity",
+    "finding": "A real non-editable wheel installation cannot satisfy `supervisor_release_manifest_verifies` as shipped.",
+    "evidence": "Reproduced independently: build the RC4 wheel, install it into a fresh venv, run `python -m di_runtime.cli provenance`. The package is correctly non-editable, but `release_manifest.status` is `UNVERIFIABLE` because MANIFEST.sha256 is not installed where `find_release_manifest()` can find and verify it. The collector treats that as INCONCLUSIVE.",
+    "impact": "A correct RC4 installation cannot reach `ALL_CHECKS_PASSED`. BUILD_REPORT's claim that the release manifest was verified 'from inside the running installation' does not describe the actual Install-DiRelease layout.",
+    "fix": "Create an installation-specific manifest/attestation inside the protected installation. Prefer an `installed-package-manifest.json` or equivalent that lists the exact installed `di_runtime` source hashes and expected package digest. `provenance` must verify that artifact in the installed layout. Do not copy the source MANIFEST verbatim unless its paths actually correspond to the installed layout."
+  },
+  {
+    "id": "RC4-P0-02",
+    "severity": "P0",
+    "area": "Runtime import-path isolation",
+    "finding": "The attested interpreter can still execute a different `di_runtime` package at runtime because acceptance launch is not isolated.",
+    "evidence": "Reproduced independently with the RC4 wheel installed in a fresh venv. From a working directory containing a fake `di_runtime/cli.py`, the same attested interpreter running `python -m di_runtime.cli` loaded the fake package. The same command with `python -I -m di_runtime.cli` loaded the protected installed package. Start-DiRuntime preflights provenance before Start-Process, then changes WorkingDirectory to the habitat and launches without `-I`; the collector does not receive the runtime process's imported package root/digest.",
+    "impact": "P19 can pass because the interpreter hash is correct while the actual unprivileged runtime imports different code. This defeats the central RC4 claim that the running release is the reviewed release.",
+    "fix": "Acceptance/production launch MUST use isolated Python (`-I`, or a demonstrably equivalent configuration) for both supervisor and runtime. Refuse acceptance if isolated mode is not active. Record `sys.flags.isolated`, the live package root and package digest from both processes, and require both roots to lie inside the protected InstallRoot and both digests to equal the attested installed digest."
+  },
+  {
+    "id": "RC4-P0-03",
+    "severity": "P0",
+    "area": "Reviewed-source → installed-code chain",
+    "finding": "Install-DiRelease verifies the source manifest, then trusts the wheel-build transformation and records whatever package digest resulted; it never proves the installed Python sources equal the reviewed source Python sources.",
+    "evidence": "The script verifies MANIFEST.sha256, runs `pip wheel`, installs the result, and only then asks the installed runtime for its package digest. There is no pre-build expected `src/di_runtime` digest and no equality check against the installed digest.",
+    "impact": "The protected installation is internally consistent, but its DI-RUNTIME source bytes are not cryptographically tied to the reviewed source tree across the build step.",
+    "fix": "Before wheel build, compute the canonical `di_runtime` package digest from the verified SourceRoot using the same algorithm as provenance.package_digest. After non-editable install, require the installed package digest to be exactly equal. Store both expected and observed digests in installation.json; mismatch must abort installation."
+  },
+  {
+    "id": "RC4-P1-01",
+    "severity": "P1",
+    "area": "Windows standing-attack provenance",
+    "finding": "Collect-DiEvidence runs `di_acceptance_harness.py` with bare `python`, and the harness inserts the extracted source tree into sys.path.",
+    "evidence": "Collector invokes `& python $harness`; harness sets `SRC = HERE.parents[2] / 'src'` and inserts it at sys.path[0].",
+    "impact": "The A11-W/A12-W Windows evidence can exercise a different interpreter/package than the protected installation whose runtime is being accepted.",
+    "fix": "Run the harness with the attested protected interpreter in isolated mode. Make the harness import the installed `di_runtime` package, not forcibly prepend the source tree for acceptance. Record interpreter/package digest in the harness JSON and require it to match installation.json."
+  },
+  {
+    "id": "RC4-P1-02",
+    "severity": "P1",
+    "area": "Python base-runtime trust boundary",
+    "finding": "A venv protects its local Scripts/site-packages tree, but may still depend on a base Python installation/standard library outside InstallRoot.",
+    "evidence": "`provenance.interpreter` already records `base_prefix`; Install-DiRelease ACLs only InstallRoot and P16/P17 probe the package root and interpreter directory, not the base-prefix/stdlib roots.",
+    "impact": "If the unprivileged runtime account can modify code loaded from the base interpreter, it can influence the trusted process despite the protected venv.",
+    "fix": "For acceptance, require the base interpreter/stdlib dependencies to be in a protected machine installation or explicitly probe that DI_Runtime cannot write/delete/rename/change ACL on the relevant base-prefix Python code/DLL roots. Record base_prefix in evidence. Prefer a dedicated protected Python distribution if practical."
+  },
+  {
+    "id": "RC4-P1-03",
+    "severity": "P1",
+    "area": "Reproducible wheel build",
+    "finding": "The acceptance installer builds the wheel with default PEP 517 build isolation and does not pin/offline the build backend.",
+    "evidence": "`pip wheel --no-deps --wheel-dir ...` can resolve `setuptools>=68` from an index; `--no-index` is used only for installing the already-built wheel.",
+    "impact": "The accepted artifact can depend on external mutable build-tool resolution at workstation time.",
+    "fix": "Either ship a prebuilt wheel whose SHA-256 is part of the reviewed release, or build with a pinned local build environment/wheelhouse and no network. Record build-backend identity in installation evidence."
+  },
+  {
+    "id": "RC4-P2-01",
+    "severity": "P2",
+    "area": "Build-report wording",
+    "finding": "BUILD_REPORT says 'The release manifest verified from inside the running installation — executed', but the actual wheel installation produced by the release layout has no verifiable source manifest.",
+    "evidence": "Independent non-editable install reproduction returned `release_manifest.status = UNVERIFIABLE`.",
+    "impact": "Evidence wording is stronger than the actual deployed behavior.",
+    "fix": "Change the claim to the new installed-package-manifest verification once RC5 implements it; until then mark the deployed-layout check unverified/failed."
+  }
+]

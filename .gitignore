@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Release build output (tools/build_package.py, tools/install_release.py)
+wheelhouse/
+*.whl
+.build-plan.json
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# DI-RUNTIME runtime state (default --state-dir is ./di_state)
+di_state/
+state/
+sandbox/
+backups/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite
+*.db
+
+# Secrets (the runtime creates root_secret.key inside the state directory)
+.env
+*.key
+*.pem

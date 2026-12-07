@@ -1,0 +1,87 @@
+{
+  "schema": "di.powershell_checks/1",
+  "release": "DI-RUNTIME 0.1.9 RC9",
+  "powershell": "7.4.6",
+  "host_platform": "linux (build machine, not Windows)",
+  "scope": "Parsing and decision logic only. Nothing here observes any Windows behaviour: no ACLs, no named pipes, no job objects, no access tokens. A non-Windows machine cannot, and pretending otherwise is how 0.1.8 shipped an unexecuted enforcement path.",
+  "parse": [
+    {
+      "script": "Collect-DiEvidence.ps1",
+      "sha256": "5BE749375E44CD5BBD378365E3B99267E6A9454FF33F78B5365E71960793C29D",
+      "parses": true,
+      "errors": []
+    },
+    {
+      "script": "Install-DiRelease.ps1",
+      "sha256": "B63CBD3A81B6BC66EE1F1A20D255971D422CD6EC1998B4977D45217C082A140C",
+      "parses": true,
+      "errors": []
+    },
+    {
+      "script": "Setup-DiHabitat.ps1",
+      "sha256": "C84461C1EBB8799A66496AAC3D310A4A30D73A8331BF6FF948FF17614E39A129",
+      "parses": true,
+      "errors": []
+    },
+    {
+      "script": "Start-DiRuntime.ps1",
+      "sha256": "F0806DB217AAF159A906F4C2A5F84B137DAA6858DA5D7CA8BACE56CA46DB47CA",
+      "parses": true,
+      "errors": []
+    },
+    {
+      "script": "Start-DiSupervisor.ps1",
+      "sha256": "CA1FEBFF34B833DF778EBA0E4AFE57ECEF0FA1EF58FCC67173E4885DEFAE552D",
+      "parses": true,
+      "errors": []
+    },
+    {
+      "script": "Test-CollectorLogic.ps1",
+      "sha256": "82100B117E99D1CAC2B7A87E31076EE90A74E907FC40FE1DCD5E5746266B406D",
+      "parses": true,
+      "errors": []
+    },
+    {
+      "script": "Test-DiSidSmoke.ps1",
+      "sha256": "E06EE194B0D3A5C623F0A167D79CC95D1D85368DF3BD26D4A6BA073256C300CF",
+      "parses": true,
+      "errors": []
+    },
+    {
+      "script": "Verify-DiHabitat.ps1",
+      "sha256": "C54D0346D0EB265A9DAFF566F241929EC91498DDF604D4B4195743BBA61BCAA1",
+      "parses": true,
+      "errors": []
+    }
+  ],
+  "logic": {
+    "harness": "tools/windows/Test-CollectorLogic.ps1",
+    "exit_code": 0,
+    "all_passed": true,
+    "assertions": 114,
+    "found_in_rc2": [
+      "Measure-Object -Property over hashtables returns null, and null -le 1000 is TRUE, so the A11-W deadline check reported PASS having measured nothing",
+      "Setup-DiHabitat.ps1 still resolved the Administrators group by its localised display name after the collector had been corrected"
+    ],
+    "found_in_rc3": [
+      "the release-identity comparison was runtime_version against the bare package number, False on every machine; the RC2 harness had covered it with a string-presence assertion"
+    ],
+    "found_in_rc5": [
+      "the package-containment check compared paths by bare string prefix, so a sibling directory named DI_Runtime_019_Evil read as inside the installation DI_Runtime_019 -- and the fix was applied to the collector while both launchers, which are the actual refusal point, kept the defect",
+      "the forbidden-pattern scan ran against the collector only, which is the one file that never had the defect it was scanning for; it now runs across every shipped script",
+      "P17 passed on 'no write succeeded', which is not 'every write was refused'; the classifier is now asserted against a probe that failed with a different exception, one that did not run at all, and one that succeeded",
+      "standing_attacks_use_the_attested_interpreter was emitted before the harness ran; the comparison against the harness's own recorded provenance is now asserted, including the source-tree fallback case",
+      "the RC5 verdicts -- isolation, installed code identity, package containment -- had no executable coverage at all"
+    ],
+    "found_in_rc6": [
+      "the installer's build step is gone entirely, so the assertions that named `pip wheel` and `--no-build-isolation` now assert their ABSENCE: the workstation installs the wheel that ships with the release and compiles nothing."
+    ],
+    "found_in_rc8": [
+      "Setup-DiHabitat.ps1's next-steps text still told the operator that Install-DiRelease builds a wheel, which stopped being true in RC6. Read off the real workstation transcript, where the operator followed it."
+    ],
+    "found_in_rc9": [
+      "the SID smoke gate threw only on FAIL, so INCOMPLETE_EVIDENCE exited 0. Five assertions now cover the decision, including a blank and an unrecognised verdict: anything but ALL_CHECKS_PASSED is a refusal."
+    ]
+  },
+  "note": "Regenerated for RC9. The RC8 preflight's P0 was in the Python production gate rather than in these scripts; the two P1s were in Test-DiSidSmoke.ps1 and are asserted here."
+}

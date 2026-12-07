@@ -1,0 +1,9 @@
+{
+  "id": "W019-RC7-P0-01",
+  "severity": "P0",
+  "area": "Windows Win32 SID pointer marshalling / supervisor startup",
+  "finding": "Production supervisor crashes on real Windows/Python 3.13 before opening the store because process_owner() cannot convert the token user's PSID for ConvertSidToStringSidW.",
+  "evidence": "Real workstation traceback: SupervisorServer.serve_forever -> ResourceLimiter.prepare -> describe -> process_provenance(os.getpid()) -> winapi.process_owner -> process_sid -> _sid_string_from_token. Line 528 extracts the TOKEN_USER SID pointer as a Python integer using POINTER(c_void_p)[0]; line 530 passes that integer to a typed PSID argument. ctypes raises `ArgumentError: argument 1: OverflowError: int too long to convert`.",
+  "impact": "Production supervisor never reaches DigitalIndividualRuntime construction or named-pipe listen. Therefore no runtime can boot and the Windows acceptance cannot continue.",
+  "fix": "Keep SID values pointer-typed across the FFI boundary. Explicitly wrap the extracted pointer as `ctypes.c_void_p(...)` (or model TOKEN_USER/SID_AND_ATTRIBUTES with pointer-typed ctypes fields) before ConvertSidToStringSidW. Free the returned LPWSTR with LocalFree using an explicit pointer cast. Add real Windows tests for current_user_sid(), process_sid(os.getpid()), process_owner(os.getpid()), and process_owner(child_pid) under Python 3.13 before SupervisorServer startup."
+}
